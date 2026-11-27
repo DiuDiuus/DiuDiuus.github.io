@@ -215,6 +215,15 @@ describe('header and footer', () => {
     expect(css).toMatch(/main\{[^}]*flex:1/);
   });
 
+  it('moves titles on hover only for visitors who allow motion', () => {
+    const css = allCss();
+    const hoverShift = /:hover \.(f-title|s-title)\{[^}]*translate/g;
+    const guarded = css.match(/@media \(hover:hover\) and \(prefers-reduced-motion:no-preference\)\{[^@]*/g)?.join('') ?? '';
+    const all = css.match(hoverShift) ?? [];
+    expect(all.length).toBeGreaterThan(0);
+    expect(guarded.match(hoverShift) ?? []).toHaveLength(all.length);
+  });
+
   it('keeps keyboard focus and anchor jumps clear of the sticky header', () => {
     expect(allCss()).toMatch(/html\{[^}]*scroll-padding-top:calc\(var\(--header-h\)\s*\+\s*8px\)/);
   });
@@ -337,6 +346,10 @@ describe('item pages', () => {
 });
 
 describe('Life & Values', () => {
+  it('gives hobbies or tastes the full width when the other list is empty', () => {
+    expect(allCss()).toMatch(/\.beyond-cols>section:only-child\{[^}]*grid-column:1\s*\/\s*-1/);
+  });
+
   it('fits the values on narrow phones without sideways scrolling', () => {
     const css = allCss();
     expect(phoneCss(css)).toMatch(/\.values\{[^}]*grid-template-columns:repeat\(2,\s*minmax\(0(px)?,\s*1fr\)\)/);

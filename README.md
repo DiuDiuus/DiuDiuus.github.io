@@ -44,7 +44,7 @@ ko:
   title: ...
 ```
 
-Life & Values(`src/content/beyond/`) 항목의 `kind`는 세 가지예요. `value`(지향)는 핵심어와 한 줄 설명으로, `hobby`(취미)는 태그로, `taste`(취향)는 "항목: 내용" 한 줄로 보여요.
+Life & Values(`src/content/beyond/`) 항목의 `kind`는 세 가지예요. `value`(지향)는 핵심어와 한 줄 설명으로(넓은 화면에서 네 개가 가로로 나란히), `hobby`(취미)는 한 줄씩 목록으로, `taste`(취향)는 "항목 | 내용" 한 줄씩 보여요. 취미나 취향 중 하나를 비우면 나머지가 전체 폭을 써요.
 
 ## 방문자 통계 켜기 (GoatCounter)
 

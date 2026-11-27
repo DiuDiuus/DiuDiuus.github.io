@@ -37,6 +37,7 @@ const en = {
   focus: 'Research',
   projectsSub: 'Data and AI systems built in industry, 2021–2025.',
   projectCount: '{n} projects',
+  projectCountOne: '1 project',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -79,6 +80,7 @@ const ko: Record<UiKey, string> = {
   focus: '연구',
   projectsSub: '산업 현장에서 만든 데이터·AI 시스템, 2021–2025.',
   projectCount: '프로젝트 {n}개',
+  projectCountOne: '프로젝트 1개',
 };
 
 export const ui: Record<Lang, Record<UiKey, string>> = { en, ko };
@@ -89,5 +91,5 @@ export function t(lang: Lang, key: UiKey): string {
 
 /** "5 projects" / "프로젝트 5개" — built from the real count so it stays right when items are added. */
 export function countLabel(lang: Lang, n: number): string {
-  return t(lang, 'projectCount').replace('{n}', String(n));
+  return t(lang, n === 1 ? 'projectCountOne' : 'projectCount').replace('{n}', String(n));
 }

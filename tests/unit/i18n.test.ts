@@ -51,4 +51,8 @@ describe('new labels', () => {
     expect(countLabel('ko', 5)).toBe('프로젝트 5개');
     expect(t('ko', 'focus')).toBe('연구');
   });
+  it('says "1 project", not "1 projects"', () => {
+    expect(countLabel('en', 1)).toBe('1 project');
+    expect(countLabel('ko', 1)).toBe('프로젝트 1개');
+  });
 });
