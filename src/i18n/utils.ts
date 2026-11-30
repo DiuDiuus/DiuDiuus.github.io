@@ -1,8 +1,8 @@
 export type Lang = 'en' | 'ko';
 export const LANGS: Lang[] = ['en', 'ko'];
 
-export type Tab = 'about' | 'projects' | 'research' | 'experience' | 'beyond';
-export const TABS: Tab[] = ['about', 'projects', 'research', 'experience', 'beyond'];
+export type Tab = 'about' | 'projects' | 'research' | 'experience' | 'beyond' | 'contact';
+export const TABS: Tab[] = ['about', 'projects', 'research', 'experience', 'beyond', 'contact'];
 
 /** Korean text falls back to English field by field; empty Korean strings count as missing. */
 export function locText<T extends object>(en: T, ko: Partial<T> | undefined, lang: Lang): T {

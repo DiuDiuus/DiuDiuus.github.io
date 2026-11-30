@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { langFromPath, locText, switchLangPath, tabPath } from '../../src/i18n/utils';
+import { langFromPath, locText, switchLangPath, TABS, tabPath } from '../../src/i18n/utils';
 import { countLabel, t } from '../../src/i18n/ui';
 
 describe('locText', () => {
@@ -34,6 +34,29 @@ describe('paths', () => {
   it('reads the language from a path', () => {
     expect(langFromPath('/ko/experience/')).toBe('ko');
     expect(langFromPath('/experience/')).toBe('en');
+  });
+  it('adds Contact as the last tab', () => {
+    expect(tabPath('contact', 'en')).toBe('/contact/');
+    expect(tabPath('contact', 'ko')).toBe('/ko/contact/');
+    expect(switchLangPath('/ko/contact/', 'en')).toBe('/contact/');
+    expect(TABS.at(-1)).toBe('contact');
+  });
+});
+
+describe('contact copy', () => {
+  it('keeps the Contact menu label in English on Korean pages', () => {
+    expect(t('ko', 'nav.contact')).toBe('Contact');
+  });
+  it('has exactly one {email} slot in the reply line', () => {
+    for (const lang of ['en', 'ko'] as const) {
+      expect(t(lang, 'sentReply').split('{email}').length - 1, lang).toBe(1);
+    }
+  });
+  it('uses the agreed wording', () => {
+    expect(t('en', 'sending')).toBe('Sending…');
+    expect(t('en', 'sentReply')).toBe("I'll reply to {email}.");
+    expect(t('ko', 'sentReply')).toBe('{email}로 답장할게요.');
+    expect(t('ko', 'contactSub')).toBe('채용, 협업, 질문 모두 좋아요. 메시지는 제 메일로 바로 와요.');
   });
 });
 
