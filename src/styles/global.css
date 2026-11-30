@@ -162,7 +162,9 @@ h1.name {
 .sg-theme .sg-dot { fill: var(--fg); }
 .sg-interest .sg-dot { fill: var(--rose); }
 .sg-work .sg-dot { fill: #fff; stroke: var(--fg); stroke-width: 1.5; }
-.sg-node:focus-visible .sg-dot { stroke: var(--fg); stroke-width: 3; }
+.sg-hit { fill: transparent; }
+.sg-ring { fill: none; stroke: var(--fg); stroke-width: 2; opacity: 0; }
+.sg-node:focus-visible .sg-ring { opacity: 1; }
 .sg-node.is-sel .sg-dot { stroke: var(--rose); stroke-width: 3; }
 .story-graph .is-dim { opacity: 0.16; }
 .sg-link.is-hot { stroke: var(--rose); stroke-width: 2.2; }

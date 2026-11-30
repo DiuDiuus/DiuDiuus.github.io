@@ -346,6 +346,22 @@ describe('About story graph', () => {
     }
   });
 
+  it('gives every dot a visible focus ring and a finger-sized tap area', () => {
+    for (const page of pages) {
+      for (const svg of svgs(read(page))) {
+        const nodes = svg.split('<g class="sg-node ').slice(1);
+        for (const n of nodes) {
+          expect(n, page).toMatch(/<circle class="sg-ring" r="\d+(\.\d+)?"/);
+          expect(Number(n.match(/<circle class="sg-hit" r="(\d+)"/)?.[1]), page).toBeGreaterThanOrEqual(18);
+        }
+      }
+    }
+    const css = allCss();
+    expect(css).toMatch(/\.sg-ring\{[^}]*opacity:0/);
+    expect(css).toMatch(/\.sg-node:focus-visible \.sg-ring\{[^}]*opacity:1/);
+    expect(css).toMatch(/\.sg-hit\{[^}]*fill:(transparent|#0000)/); // lightningcss writes transparent as #0000
+  });
+
   it('keeps the Ph.D. paper anonymous', () => {
     const wide = decode(svgs(read('index.html'))[0]);
     const attrib = wide.slice(wide.indexOf('data-id="attrib"'), wide.indexOf('</g>', wide.indexOf('data-id="attrib"')));
@@ -359,7 +375,13 @@ describe('About story graph', () => {
       expect(html, page).toContain(g.thread[lang]);
       const list = html.slice(html.indexOf('<ol class="sg-stories"'), html.indexOf('</ol>', html.indexOf('<ol class="sg-stories"')));
       expect(count(list, '<li class="sg-story"'), page).toBe(4);
-      for (const l of g.links.filter((l: { from: string }) => l.from !== 'me').slice(0, 3)) expect(html, page).toContain(l.why[lang]);
+      type L = { from: string; to: string; why: { en: string; ko: string } };
+      for (const s of g.stories as { path: string[] }[]) {
+        for (let k = 1; k < s.path.length; k++) {
+          const l = (g.links as L[]).find((l) => [l.from, l.to].sort().join() === [s.path[k - 1], s.path[k]].sort().join())!;
+          expect(list, `${page}: ${s.path[k - 1]} → ${s.path[k]}`).toContain(l.why[lang]);
+        }
+      }
     }
   });
 
@@ -391,6 +413,12 @@ describe('About story graph', () => {
     expect(js, 'graph script').toBeTruthy();
     expect(gzipSync(js!).length).toBeLessThan(40 * 1024);
     expect(js).toContain('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)');
+    const src = readFileSync(join(__dirname, '../../src/scripts/story-graph.ts'), 'utf8');
+    expect(src).toContain('.clickDistance(4)');
+    expect(src).toContain('.touchable(false)');
+    expect(src).toContain('makeLiveSimulation');
+    expect(src.slice(src.indexOf(".on('start'"), src.indexOf(".on('drag'"))).not.toContain('restart');
+    expect(src).toMatch(/scrollIntoView\(/);
     // the bundled d3-selection carries an unused .html() helper, so the rule is checked on our own source
     const source = readFileSync(join(__dirname, '../../src/scripts/story-graph.ts'), 'utf8');
     expect(source).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|\.html\(/);

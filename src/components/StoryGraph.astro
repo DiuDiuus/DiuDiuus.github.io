@@ -78,6 +78,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
             const node = byId.get(id);
             return (
               <g class={`sg-node sg-${n.type}`} data-id={id} transform={`translate(${n.x},${n.y})`} tabindex="0" role="button" aria-label={aria(id)}>
+                <circle class="sg-hit" r={Math.max(18, DOT[n.type] + 6)} />
+                <circle class="sg-ring" r={DOT[n.type] + 4} />
                 <circle class="sg-dot" r={DOT[n.type]} />
                 {n.type === 'me' && (
                   <>

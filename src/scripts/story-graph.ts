@@ -1,7 +1,7 @@
 import { drag } from 'd3-drag';
-import { forceCollide, forceLink, forceManyBody, forceSimulation, type SimulationNodeDatum } from 'd3-force';
 import { select } from 'd3-selection';
-import { placeLabel, SUB_GAP } from '../lib/graph/layout';
+import { placeLabel, SUB_GAP, type LayoutPreset, type Placed } from '../lib/graph/layout';
+import { makeLiveSimulation } from '../lib/graph/live';
 
 type NodeData = {
   id: string;
@@ -137,6 +137,11 @@ export function initStoryGraph() {
       if (selected === id || id === ME) return clear();
       selected = id;
       showNode(id);
+      // on narrow screens the details sit below a tall picture: bring them into view
+      if (matchMedia('(max-width: 1023px)').matches) {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        info.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      }
     };
     n.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -163,45 +168,32 @@ export function initStoryGraph() {
   if (matchMedia(DRAG_QUERY).matches) enableDrag(root, data);
 }
 
-type SimNode = SimulationNodeDatum & { id: string; type: NodeData['type']; el: SVGGElement };
-
-/** Wide screens only: drag a dot and its neighbours follow, then everything settles back. */
+/** Wide screens only: drag a dot and its neighbours follow, then everything settles back to the built picture. */
 function enableDrag(root: HTMLElement, data: Data) {
   const svg = root.querySelector<SVGSVGElement>('svg.sg-wide');
   if (!svg) return;
-  const { width, height, rx, ry } = data.wide;
+  const { width, height } = data.wide;
   const cx = width / 2;
   const cy = height / 2;
   const types = new Map(data.nodes.map((n) => [n.id, n.type]));
-  const nodes: SimNode[] = [...svg.querySelectorAll<SVGGElement>('.sg-node')].map((g) => {
+  const els = new Map<string, SVGGElement>();
+  const placed = [...svg.querySelectorAll<SVGGElement>('.sg-node')].map((g) => {
     const [, x, y] = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform') ?? '') ?? ['', '0', '0'];
-    const id = g.dataset.id!;
-    const n: SimNode = { id, type: types.get(id) ?? 'work', el: g, x: +x, y: +y };
-    if (id === ME) Object.assign(n, { fx: cx, fy: cy });
-    return n;
+    els.set(g.dataset.id!, g);
+    return { id: g.dataset.id!, type: types.get(g.dataset.id!) ?? 'work', x: +x, y: +y } as Placed;
   });
+  const preset = { ...data.wide, workLabels: true, labelMode: 'outer' } as LayoutPreset;
+  const { sim, nodes } = makeLiveSimulation(placed, data.links.map((l) => ({ from: l.a, to: l.b })), preset);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const lines = [...svg.querySelectorAll<SVGLineElement>('.sg-link')];
-  const ring = (t: SimNode['type']) => (t === 'work' ? 'work' : 'theme');
-  const ellipse = (alpha: number) => {
-    for (const n of nodes) {
-      if (n.type === 'me') continue;
-      const r = ring(n.type);
-      const dx = (n.x! - cx) / rx[r];
-      const dy = (n.y! - cy) / ry[r];
-      const d = Math.hypot(dx, dy) || 1e-6;
-      const k = ((1 - d) / d) * 0.9 * alpha;
-      n.vx! += dx * k * rx[r];
-      n.vy! += dy * k * ry[r];
-    }
-  };
   const draw = () => {
     for (const n of nodes) {
       n.x = Math.max(28, Math.min(width - 28, n.x!));
       n.y = Math.max(26, Math.min(height - 26, n.y!));
-      n.el.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
-      const k = n.el.querySelector('.sg-k');
-      const s = n.el.querySelector('.sg-sub');
+      const g = els.get(n.id)!;
+      g.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
+      const k = g.querySelector('.sg-k');
+      const s = g.querySelector('.sg-sub');
       if (!k) continue;
       const place = placeLabel(n.x, n.y, cx, cy, !!s, 'outer');
       for (const [t, y] of [[k, place.ky], [s, place.ky + SUB_GAP]] as const) {
@@ -220,31 +212,32 @@ function enableDrag(root: HTMLElement, data: Data) {
       l.setAttribute('y2', b.y!.toFixed(1));
     }
   };
-  const sim = forceSimulation(nodes)
-    .force('link', forceLink(data.links.map((l) => ({ source: l.a, target: l.b }))).id((d) => (d as SimNode).id).distance(110).strength(0.03))
-    .force('ring', ellipse)
-    .force('charge', forceManyBody().strength(-140).distanceMax(220))
-    .force('collide', forceCollide<SimNode>((d) => (d.type === 'me' ? 52 : 40)))
-    .stop()
-    .on('tick', draw);
+  sim.on('tick', draw);
 
   for (const n of nodes) {
     if (n.id === ME) continue;
-    select(n.el).call(
+    let awake = false;
+    select(els.get(n.id)!).call(
       drag<SVGGElement, unknown>()
         .container(svg)
+        // a mouse only, and a press that wobbles a few pixels is still a click
+        .touchable(false)
+        .clickDistance(4)
         .subject(() => ({ x: n.x!, y: n.y! }))
-        .on('start', (e) => {
-          if (!e.active) sim.alphaTarget(0.12).restart();
-          n.fx = n.x;
-          n.fy = n.y;
+        .on('start', () => {
+          awake = false;
         })
         .on('drag', (e) => {
+          if (!awake) {
+            awake = true;
+            sim.alphaTarget(0.12).restart();
+          }
           n.fx = e.x;
           n.fy = e.y;
         })
-        .on('end', (e) => {
-          if (!e.active) sim.alphaTarget(0);
+        .on('end', () => {
+          if (!awake) return;
+          sim.alphaTarget(0);
           n.fx = null;
           n.fy = null;
         }),
