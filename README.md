@@ -1,6 +1,6 @@
 # Jiwoo Kim — personal homepage
 
-김지우의 개인 홈페이지예요. 주소는 https://diudiuus.github.io/ 이고, 영어가 기본이며 한국어(`/ko/`)도 있어요. Astro로 만들었고, `main` 브랜치에 push하면 GitHub Pages에 자동으로 배포돼요.
+김지우의 개인 홈페이지예요. 주소는 https://diudiuus.com/ 이고(예전 주소 diudiuus.github.io로 들어와도 이리로 넘어와요), 영어가 기본이며 한국어(`/ko/`)도 있어요. Astro로 만들었고, `main` 브랜치에 push하면 GitHub Pages에 자동으로 배포돼요.
 
 나중에 도메인(예: `jiwookim.dev`)을 사면 다음 순서로 연결해요.
 
@@ -71,7 +71,7 @@ Life & Values(`src/content/beyond/`) 항목의 `kind`는 세 가지예요. `valu
 
 Contact 탭(`/contact/`, `/ko/contact/`)의 폼은 [Formspree](https://formspree.io)로 메시지를 보내요.
 
-- 메시지는 **Formspree 계정의 이메일**로 오고, Formspree 대시보드에도 30일 동안 남아요. 메일 제목은 항상 `New message from diudiuus.github.io`라서 받은편지함에서 찾기 쉬워요. 받은 메일에서 바로 답장하면 보낸 사람에게 가요.
+- 메시지는 **Formspree 계정의 이메일**로 오고, Formspree 대시보드에도 30일 동안 남아요. 메일 제목은 항상 `New message from diudiuus.com`이라서 받은편지함에서 찾기 쉬워요. 받은 메일에서 바로 답장하면 보낸 사람에게 가요.
 - 무료 플랜은 한 달 50건이에요. 한도의 50%·75%·90%에 닿으면 Formspree가 알림 메일을 보내요.
 - 보이지 않는 함정 칸(`_gotcha`)이 자동 스팸을 걸러요.
 - 다른 폼으로 바꾸려면 `src/lib/contact.ts`의 `FORMSPREE_ENDPOINT`만 고치면 돼요.

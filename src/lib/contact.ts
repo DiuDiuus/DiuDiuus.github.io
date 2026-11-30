@@ -2,7 +2,7 @@
 export const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeagbqrp';
 
 /** Fixed mail subject so the messages are easy to find in the inbox. */
-export const CONTACT_SUBJECT = 'New message from diudiuus.github.io';
+export const CONTACT_SUBJECT = 'New message from diudiuus.com';
 
 export type SendResult = 'sent' | 'failed';
 

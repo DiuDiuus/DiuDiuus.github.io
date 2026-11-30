@@ -491,10 +491,10 @@ describe('pages', () => {
     expect(read(`ko/${p}index.html`)).toContain('<html lang="ko"');
   });
 
-  it('is addressed at the free github.io site (no custom domain yet)', () => {
+  it('is addressed at the custom domain diudiuus.com', () => {
     expect(existsSync(join(dist, 'CNAME'))).toBe(false);
-    expect(read('index.html')).toContain('<link rel="canonical" href="https://diudiuus.github.io/"');
-    expect(read('ko/projects/index.html')).toContain('content="https://diudiuus.github.io/images/profile.jpg"');
+    expect(read('index.html')).toContain('<link rel="canonical" href="https://diudiuus.com/"');
+    expect(read('ko/projects/index.html')).toContain('content="https://diudiuus.com/images/profile.jpg"');
     for (const f of textFiles()) {
       expect(readFileSync(f, 'utf8'), f).not.toContain('jiwookim.dev');
     }
@@ -677,7 +677,7 @@ describe('Contact', () => {
         expect(h, `${p} ${id}`).toMatch(new RegExp(`<(input|textarea)[^>]*id="${id}"[^>]*required`));
       }
       expect(h, p).toMatch(/<input[^>]*type="email"[^>]*name="email"/);
-      expect(h, p).toContain('name="_subject" value="New message from diudiuus.github.io"');
+      expect(h, p).toContain('name="_subject" value="New message from diudiuus.com"');
       expect(h, p).toMatch(/class="hp"[^>]*aria-hidden="true"/);
       expect(h, p).toMatch(/<input[^>]*name="_gotcha"[^>]*tabindex="-1"/);
       expect(h, p).toMatch(/role="status"/);
@@ -756,6 +756,13 @@ describe('graph centre', () => {
     const me = wide.slice(wide.indexOf('data-id="me"'), wide.indexOf('</g>', wide.indexOf('data-id="me"')));
     expect(me).toContain('<circle class="sg-dot" r="44"');
     expect(allCss()).toMatch(/\.sg-me-k\{[^}]*font-size:19px/);
+  });
+});
+
+describe('custom domain', () => {
+  it('names diudiuus.com, not the old github.io address, in every built page and file', () => {
+    for (const f of textFiles()) expect(readFileSync(f, 'utf8'), f).not.toContain('diudiuus.github.io');
+    expect(read('ko/index.html')).toContain('<link rel="alternate" hreflang="en" href="https://diudiuus.com/"');
   });
 });
 

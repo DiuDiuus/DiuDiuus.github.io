@@ -32,5 +32,5 @@ it('reports failed when the network throws', async () => {
 });
 
 it('pins the mail subject', () => {
-  expect(CONTACT_SUBJECT).toBe('New message from diudiuus.github.io');
+  expect(CONTACT_SUBJECT).toBe('New message from diudiuus.com');
 });
