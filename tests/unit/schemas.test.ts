@@ -91,6 +91,13 @@ describe('analytics setting', () => {
   });
 });
 
+describe('papers without a venue', () => {
+  it('lets a paper leave out its venue', () => {
+    const paper = researchSchema.parse({ kind: 'paper', year: 2026, authors: 'A', links: [], en: { title: 'T' } });
+    expect(paper.venue).toBeUndefined();
+  });
+});
+
 describe('research focus', () => {
   const profile = () => parse(readFileSync(join(root, 'profile.yaml'), 'utf8')).main;
   it('requires a short research focus on the profile', () => {

@@ -5,8 +5,8 @@ start: "2021-01"
 end: "2021-03"
 projects: [medical-literature-recommendation]
 en:
-  role: AI Engineer
+  role: AI Researcher
   detail: Built an NLP-based recommendation system for medical literature.
 ko:
-  role: AI 엔지니어
+  role: AI 연구원
   detail: 의학 문헌을 위한 NLP 기반 추천 시스템을 개발했습니다.

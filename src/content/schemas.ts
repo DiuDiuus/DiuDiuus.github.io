@@ -37,7 +37,7 @@ export const researchSchema = z.object({
   kind: z.enum(['paper', 'talk']),
   year: z.number().int(),
   authors: required,
-  venue: required,
+  venue: optional,
   doi: optional,
   links: list(link),
   en: block({ title: required, summary: optional }),
@@ -86,4 +86,23 @@ export const profileSchema = z.object({
   analytics: z
     .object({ goatcounter: z.preprocess((v) => v ?? '', z.string().regex(/^[a-z0-9-]*$/, 'letters, digits, hyphens')) })
     .default({ goatcounter: '' }),
+});
+
+/** The About story graph: research keywords, work and papers around the centre node `me`. */
+const graphText = z.object({ en: required, ko: optional });
+export const graphSchema = z.object({
+  thread: graphText,
+  nodes: z.array(
+    z.object({
+      id: z.string().regex(/^[a-z0-9-]+$/, 'use lowercase letters, digits and dashes'),
+      type: z.enum(['theme', 'work', 'interest']),
+      label: required,
+      sub: graphText.optional(),
+      desc: graphText,
+      seed: z.number(),
+      link: z.object({ collection: z.enum(['projects', 'research']), id: required }).optional(),
+    }),
+  ),
+  links: z.array(z.object({ from: required, to: required, why: graphText })),
+  stories: z.array(z.object({ name: graphText, path: z.array(required).min(2) })),
 });

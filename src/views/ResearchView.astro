@@ -28,9 +28,7 @@ const papers = (await getCollection('research')).sort((a, b) => b.data.year - a.
         <Card id={entry.id}>
           <Fragment slot="head">
             <span class="s-title">{text.title}</span>
-            <span class="s-meta">
-              {d.venue} · {d.year}
-            </span>
+            <span class="s-meta">{d.venue ? `${d.venue} · ${d.year}` : d.year}</span>
           </Fragment>
           <dl>
             <dt>{t(lang, 'authors')}</dt>

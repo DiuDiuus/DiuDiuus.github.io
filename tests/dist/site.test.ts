@@ -617,6 +617,34 @@ describe('Contact', () => {
   });
 });
 
+describe('papers and roles behind the story graph', () => {
+  const card = (html: string, title: string) => {
+    const at = html.indexOf(title);
+    return at < 0 ? '' : html.slice(html.lastIndexOf('<article', at), html.indexOf('</article>', at));
+  };
+  it('lists TRACE with its workshop, year and authors', () => {
+    const c = decode(card(read('research/index.html'), 'Transaction-Aware Graph Aggregation for Explainable Ranking of Illicit Bitcoin Addresses'));
+    expect(c).toMatch(/IEEE BigData 2026, GTA³ Workshop\s*·\s*2026/);
+    expect(c).toContain('Kim, J., &amp; Im, J.'.replace('&amp;', '&'));
+  });
+  it('lists the curtailment paper with its year only', () => {
+    const c = decode(card(read('research/index.html'), 'Size bias, cutoff crossover, and exact overshoot laws in the quantized curtailment of AI data centers'));
+    expect(c).not.toBe('');
+    expect(c).toMatch(/<span class="s-meta">\s*2026\s*<\/span>/);
+  });
+  it('never says a paper is submitted or under review', () => {
+    for (const f of textFiles()) {
+      const body = readFileSync(f, 'utf8');
+      expect(body, f).not.toMatch(/ubmitted|nder review/);
+    }
+  });
+  it('calls the Tesser role AI Researcher', () => {
+    expect(read('experience/index.html')).toContain('AI Researcher');
+    expect(read('ko/experience/index.html')).toContain('AI 연구원');
+    expect(read('experience/index.html')).not.toContain('AI Engineer');
+  });
+});
+
 describe('privacy', () => {
   it('never exposes a phone number, the plain email, or outdated copy', () => {
     for (const f of textFiles()) {

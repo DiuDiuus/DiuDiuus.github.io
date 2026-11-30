@@ -3,6 +3,7 @@ import { file, glob } from 'astro/loaders';
 import {
   beyondSchema,
   experienceSchema,
+  graphSchema,
   profileSchema,
   projectSchema,
   researchSchema,
@@ -16,4 +17,5 @@ export const collections = {
   research: defineCollection({ loader: yamlDir('research'), schema: researchSchema }),
   experience: defineCollection({ loader: yamlDir('experience'), schema: experienceSchema }),
   beyond: defineCollection({ loader: yamlDir('beyond'), schema: beyondSchema }),
+  graph: defineCollection({ loader: file('src/content/graph.yaml'), schema: graphSchema }),
 };
