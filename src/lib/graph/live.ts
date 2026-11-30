@@ -39,7 +39,7 @@ export function makeLiveSimulation(placed: Placed[], links: { from: string; to: 
     .force('link', forceLink(links.map((l) => ({ source: l.from, target: l.to }))).id((d) => (d as LiveNode).id).distance(110).strength(0.03))
     .force('ring', ellipse)
     .force('charge', forceManyBody().strength(-140).distanceMax(220))
-    .force('collide', forceCollide<LiveNode>((d) => (d.type === 'me' ? 52 : 40)))
+    .force('collide', forceCollide<LiveNode>((d) => (d.type === 'me' ? 60 : 40)))
     .force('homeX', forceX<LiveNode>((d) => d.homeX).strength(HOME))
     .force('homeY', forceY<LiveNode>((d) => d.homeY).strength(HOME))
     .alpha(0)

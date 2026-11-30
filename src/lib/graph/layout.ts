@@ -47,7 +47,7 @@ export type Placed = {
 export type Box = { id: string; x0: number; y0: number; x1: number; y1: number };
 
 /** Sizes shared by the SVG markup, the CSS and the overlap check. */
-export const DOT = { me: 36, theme: 8, interest: 8, work: 6.5 } as const;
+export const DOT = { me: 44, theme: 8, interest: 8, work: 6.5 } as const;
 export const FONT = { theme: { px: 14.5, weight: 600 }, interest: { px: 14.5, weight: 600 }, work: { px: 13.5, weight: 500 }, sub: { px: 11.5, weight: 400 } } as const;
 export const SUB_GAP = 14;
 
@@ -104,7 +104,7 @@ export function layoutGraph(g: GraphData, p: LayoutPreset): Placed[] {
     .force('link', forceLink(links).id((d) => (d as SimNode).id).distance(110).strength(0.03))
     .force('ring', ellipse)
     .force('charge', forceManyBody().strength(-140).distanceMax(220))
-    .force('collide', forceCollide<SimNode>((d) => (d.type === 'me' ? 52 : 40)))
+    .force('collide', forceCollide<SimNode>((d) => (d.type === 'me' ? 60 : 40)))
     .stop();
   sim.tick(500);
 

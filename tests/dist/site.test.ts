@@ -430,9 +430,9 @@ describe('item pages', () => {
     const n = yamlFiles('projects').length;
     const en = decode(read('projects/index.html'));
     const ko = decode(read('ko/projects/index.html'));
-    expect(en).toContain('Data and AI systems built in industry, 2021–2025.');
+    expect(en).toContain('Data and AI systems built in industry and research, 2021–2026.');
     expect(en).toContain(`${n} projects`);
-    expect(ko).toContain('산업 현장에서 만든 데이터·AI 시스템, 2021–2025.');
+    expect(ko).toContain('산업 현장과 연구실에서 만든 데이터·AI 시스템, 2021–2026.');
     expect(ko).toContain(`프로젝트 ${n}개`);
     for (const page of [en, ko]) expect(page).not.toContain('Newest first');
   });
@@ -535,7 +535,7 @@ describe('pages', () => {
   });
 
   it('shows every item fully expanded, with no toggles', () => {
-    expect(count(read('projects/index.html'), '<article class="item"')).toBe(5);
+    expect(count(read('projects/index.html'), '<article class="item"')).toBe(7);
     expect(count(read('index.html'), '<article class="item"')).toBe(0); // About shows the story graph instead
     expect(count(read('experience/index.html'), '<article class="item"')).toBe(4);
     expect(decode(read('projects/index.html'))).toContain('Sensitive tabular and time-series data could not be shared freely');
@@ -728,6 +728,34 @@ describe('Contact', () => {
     expect(phone).toMatch(/\.contact-cols\{[^}]*grid-template-columns:(1fr|minmax\(0,\s?1fr\))/);
     expect(phone).toMatch(/\.contact-card\{[^}]*box-shadow:6px 6px 0/);
     expect(phone).toMatch(/\.contact-card\{[^}]*margin-right:(6|[7-9]|\d\d)px/);
+  });
+});
+
+describe('two international projects and a sharper research focus', () => {
+  it('lists the Vietnam bank ranking service and the Sri Lanka central bank analysis on Projects', () => {
+    const en = decode(read('projects/index.html'));
+    const ko = decode(read('ko/projects/index.html'));
+    for (const t of ['Bank Risk Ranking Service (Vietnam)', 'Central Bank Communication Analysis (Sri Lanka)']) expect(en).toContain(t);
+    for (const t of ['은행 위험 순위 서비스 (베트남)', '중앙은행 커뮤니케이션 분석 (스리랑카)']) expect(ko).toContain(t);
+    expect(en).toContain('Bank of Korea Knowledge Partnership Program');
+  });
+  it('links the graph dot for bank risk ranking to its project', () => {
+    expect(read('index.html')).toContain('"href":"/projects/#bank-risk-ranking"');
+  });
+  it('says what the Ph.D. research actually asks, and lists financial crime among interests', () => {
+    const en = decode(read('research/index.html'));
+    expect(en).toContain('access to graph structure or the model itself');
+    expect(en).toMatch(/<span class="chip">Financial Crime &amp; AML<\/span>|<span class="chip">Financial Crime & AML<\/span>/);
+    expect(decode(read('ko/research/index.html'))).toContain('그래프 구조 정보에 접근했기 때문인지');
+  });
+});
+
+describe('graph centre', () => {
+  it('draws a larger Jiwoo Kim circle with larger letters', () => {
+    const wide = read('index.html').match(/<svg class="sg-svg sg-wide"[\s\S]*?<\/svg>/)![0];
+    const me = wide.slice(wide.indexOf('data-id="me"'), wide.indexOf('</g>', wide.indexOf('data-id="me"')));
+    expect(me).toContain('<circle class="sg-dot" r="44"');
+    expect(allCss()).toMatch(/\.sg-me-k\{[^}]*font-size:19px/);
   });
 });
 
