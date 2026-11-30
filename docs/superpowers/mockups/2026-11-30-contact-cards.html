@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact card mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=DM+Sans:opsz,wght@9..40,400..700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  body { margin:0; background:#EDEAE4; font-family:'Pretendard Variable','DM Sans',sans-serif; color:#1B2238; }
+  .page { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px; }
+  .q { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+  .qs { margin: 0 0 18px; color:#555a6c; font-size: 14px; line-height: 1.6; }
+  h3.part { font-size: 16px; margin: 36px 0 10px; }
+
+  .option { display:block; cursor:pointer; border:2px solid transparent; border-radius:14px; padding:12px; margin-bottom:16px; background:#E6E2DA; transition: border-color .2s; }
+  .option.selected { border-color:#E895A8; }
+  .option .head { display:flex; gap:10px; align-items:baseline; margin: 2px 4px 10px; }
+  .option .letter { font: 700 13px 'DM Sans',sans-serif; background:#1B2238; color:#F7F4EF; border-radius:99px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .option .name { font-weight:600; font-size:15px; }
+  .option .why { font-size:13px; color:#555a6c; }
+
+  /* browser window */
+  .win { border-radius: 10px; overflow: hidden; border: 1px solid #d8d3ca; background:#F7F4EF; }
+  .win .wbar { height: 24px; background: #E9E6E0; display:flex; align-items:center; gap:6px; padding:0 10px; font: 10.5px 'DM Sans', sans-serif; color:#777; }
+  .win .wbar i { width:8px; height:8px; border-radius:50%; background:#D3CFC7; display:inline-block; }
+  .win .wbar .url { margin-left:8px; background:#F6F4F0; padding:1px 9px; border-radius:6px; }
+  .fit { width: 822px; height: 430px; overflow: hidden; }
+
+  /* site at real sizes, scaled to fit */
+  .s { width:1100px; height:576px; transform: scale(.747); transform-origin: 0 0; background:#F7F4EF; color:#1B2238; font-family:'DM Sans',sans-serif; font-size:15px; line-height:1.6; }
+  .s * { box-sizing: border-box; }
+  .s p { margin:0; }
+  .s .hdr { border-bottom:1px solid #E3DDD3; }
+  .s .bar { height:56px; display:flex; align-items:center; gap:28px; font-size:13px; padding:0 56px; }
+  .s .logo { font-family:'Fraunces',serif; font-size:17px; font-weight:500; margin-right:auto; letter-spacing:-.01em; }
+  .s .logo span { color:#E895A8; }
+  .s .nav { display:flex; gap:26px; color:#686C7E; }
+  .s .nav .on { color:#1B2238; position:relative; }
+  .s .nav .on::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:1.5px; background:#E895A8; }
+  .s .lang { font-size:12px; color:#686C7E; }
+  .pill { display:inline-block; font-size:12px; padding:5px 14px; border-radius:99px; border:1px solid #D3CCC1; color:#1B2238; white-space:nowrap; }
+  .pill.ink { background:#1B2238; border-color:#1B2238; color:#F7F4EF; font-weight:600; }
+  .s main { padding: 0 56px; }
+  .s h1 { font-family:'Fraunces',serif; font-weight:450; font-size:32px; line-height:1.1; letter-spacing:-.02em; margin:32px 0 4px; }
+  .s .sub { font-size:14px; color:#686C7E; }
+  .lbl { font-size:10.5px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:#686C7E; }
+  .s .grid { display:grid; grid-template-columns: 300px 1fr; gap: 0 28px; margin-top: 24px; align-items:start; }
+
+  /* form bits */
+  .f { display:grid; gap: 12px; }
+  .f .two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .f label { display:block; font-size:12px; font-weight:500; color:#4A5068; margin-bottom:5px; }
+  .f .in { height: 38px; border:1px solid #D3CCC1; border-radius:6px; padding: 8px 12px; font-size:14px; color:#9a9caa; }
+  .f .ta { height: 104px; }
+  .f .send { display:flex; align-items:center; gap:14px; }
+  .f .send .pill { font-size:13px; padding:7px 22px; }
+  .f .note { font-size:12px; color:#686C7E; }
+  .other p { font-size:13.5px; color:#4A5068; margin-top:10px; }
+  .other .links { display:flex; gap:8px; margin-top:12px; }
+
+  /* A: soft cards */
+  .A .card { background:#FFFDF9; border:1px solid #E3DDD3; border-radius:14px; padding:22px 24px; box-shadow: 0 1px 2px rgba(27,34,56,.04), 0 10px 28px rgba(27,34,56,.07); }
+  .A .card .lbl { margin-bottom:14px; }
+  .A .f .in { background:#F7F4EF; }
+
+  /* B: rose offset shadow, like the About photo */
+  .B .card { background:#FFFDF9; border:1px solid #1B2238; border-radius:4px; padding:22px 24px; box-shadow: 8px 8px 0 #E895A8; }
+  .B .card .lbl { margin-bottom:14px; }
+  .B .f .in { background:#FFFFFF; }
+  .B .other .lbl { display:block; padding-bottom:7px; border-bottom:1px solid #1B2238; }
+
+  /* C: one card, ink side panel */
+  .C .one { display:grid; grid-template-columns: 300px 1fr; margin-top:24px; border-radius:14px; overflow:hidden; border:1px solid #E3DDD3; background:#FFFDF9; box-shadow: 0 10px 28px rgba(27,34,56,.07); }
+  .C .side { background:#1B2238; color:#F7F4EF; padding:26px 26px; }
+  .C .side .nm { font-family:'Fraunces',serif; font-size:24px; font-weight:450; letter-spacing:-.01em; }
+  .C .side .nm span { color:#E895A8; }
+  .C .side .ti { font-size:13px; color:#C9CBD6; margin-top:6px; line-height:1.5; }
+  .C .side .links { display:flex; gap:8px; margin-top:22px; }
+  .C .side .pill { color:#F7F4EF; border-color:#5A6078; }
+  .C .side .pill.light { background:#F7F4EF; color:#1B2238; border-color:#F7F4EF; font-weight:600; }
+  .C .main { padding:24px 26px; }
+  .C .main .lbl { margin-bottom:14px; }
+  .C .f .in { background:#F7F4EF; }
+
+  /* titles */
+  .titles { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .titles .option { margin:0; background:#F7F4EF; padding:16px 18px; }
+  .titles .t { font-family:'Fraunces',serif; font-weight:450; font-size:28px; letter-spacing:-.02em; line-height:1.1; }
+  .titles .k { font-size:12.5px; color:#555a6c; margin-top:8px; line-height:1.5; }
+  .rec { display:inline-block; font-size:11px; font-weight:600; color:#C27387; margin-left:6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="q">1. 어떤 카드가 좋아요?</p>
+  <p class="qs">셋 다 지금 사이트의 글씨 크기·색 그대로예요. 클릭하면 표시돼요. 휴대폰에서는 카드가 위아래로 쌓여요.</p>
+
+  <!-- A -->
+  <div class="option" data-choice="A-soft" onclick="toggleSelect(this)">
+    <div class="head"><span class="letter">A</span><span class="name">부드러운 카드 두 장</span><span class="why">살짝 밝은 흰 카드에 옅은 그림자. 가장 차분해요.</span></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span class="url">diudiuus.github.io/contact/</span></div><div class="fit"><div class="s A">
+      <div class="hdr"><div class="bar"><span class="logo">Jiwoo <span>Kim</span></span><span class="nav"><span>About</span><span>Experience</span><span>Projects</span><span>Research</span><span>Life &amp; Values</span><span class="on">Contact</span></span><span class="lang">EN · KO</span><span class="pill ink">CV ↓</span></div></div>
+      <main>
+        <h1>Contact</h1>
+        <p class="sub">Roles, collaborations, or questions — your message comes straight to my inbox.</p>
+        <div class="grid">
+          <div class="card other"><div class="lbl">Other ways</div><p>Prefer email? Write to me directly, or take my CV with you.</p><div class="links"><span class="pill">Email</span><span class="pill">CV ↓</span></div></div>
+          <div class="card"><div class="lbl">Send a message</div>
+            <div class="f"><div class="two"><div><label>Name</label><div class="in">Your name</div></div><div><label>Email</label><div class="in">you@company.com</div></div></div>
+              <div><label>Message</label><div class="in ta">What would you like to talk about?</div></div>
+              <div class="send"><span class="pill ink">Send</span><span class="note">Your email is only used to reply.</span></div></div>
+          </div>
+        </div>
+      </main>
+    </div></div></div>
+  </div>
+
+  <!-- B -->
+  <div class="option" data-choice="B-rose-shadow" onclick="toggleSelect(this)">
+    <div class="head"><span class="letter">B</span><span class="name">장미색 그림자 카드 <span class="rec">추천</span></span><span class="why">About 사진과 같은 장미색 그림자. 사이트와 이어지면서 눈에 띄어요.</span></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span class="url">diudiuus.github.io/contact/</span></div><div class="fit"><div class="s B">
+      <div class="hdr"><div class="bar"><span class="logo">Jiwoo <span>Kim</span></span><span class="nav"><span>About</span><span>Experience</span><span>Projects</span><span>Research</span><span>Life &amp; Values</span><span class="on">Contact</span></span><span class="lang">EN · KO</span><span class="pill ink">CV ↓</span></div></div>
+      <main>
+        <h1>Contact</h1>
+        <p class="sub">Roles, collaborations, or questions — your message comes straight to my inbox.</p>
+        <div class="grid">
+          <div class="other"><div class="lbl">Other ways</div><p>Prefer email? Write to me directly, or take my CV with you.</p><div class="links"><span class="pill">Email</span><span class="pill">CV ↓</span></div></div>
+          <div class="card"><div class="lbl">Send a message</div>
+            <div class="f"><div class="two"><div><label>Name</label><div class="in">Your name</div></div><div><label>Email</label><div class="in">you@company.com</div></div></div>
+              <div><label>Message</label><div class="in ta">What would you like to talk about?</div></div>
+              <div class="send"><span class="pill ink">Send</span><span class="note">Your email is only used to reply.</span></div></div>
+          </div>
+        </div>
+      </main>
+    </div></div></div>
+  </div>
+
+  <!-- C -->
+  <div class="option" data-choice="C-namecard" onclick="toggleSelect(this)">
+    <div class="head"><span class="letter">C</span><span class="name">명함 한 장</span><span class="why">카드 하나에 왼쪽은 남색 명함, 오른쪽은 폼. 가장 개성 있어요.</span></div>
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span class="url">diudiuus.github.io/contact/</span></div><div class="fit"><div class="s C">
+      <div class="hdr"><div class="bar"><span class="logo">Jiwoo <span>Kim</span></span><span class="nav"><span>About</span><span>Experience</span><span>Projects</span><span>Research</span><span>Life &amp; Values</span><span class="on">Contact</span></span><span class="lang">EN · KO</span><span class="pill ink">CV ↓</span></div></div>
+      <main>
+        <h1>Contact</h1>
+        <p class="sub">Roles, collaborations, or questions — your message comes straight to my inbox.</p>
+        <div class="one">
+          <div class="side"><div class="nm">Jiwoo <span>Kim</span></div><div class="ti">Data Scientist · Integrated M.S./Ph.D. Student<br>Statistics &amp; Data Science, Yonsei University · Seoul</div><div class="links"><span class="pill">Email</span><span class="pill light">CV ↓</span></div></div>
+          <div class="main"><div class="lbl">Send a message</div>
+            <div class="f"><div class="two"><div><label>Name</label><div class="in">Your name</div></div><div><label>Email</label><div class="in">you@company.com</div></div></div>
+              <div><label>Message</label><div class="in ta">What would you like to talk about?</div></div>
+              <div class="send"><span class="pill ink">Send</span><span class="note">Your email is only used to reply.</span></div></div>
+          </div>
+        </div>
+      </main>
+    </div></div></div>
+  </div>
+
+  <h3 class="part">2. 페이지 제목 — "연락하기" 대신</h3>
+  <p class="qs">지금 한국어 페이지도 메뉴와 제목은 영어예요(Projects, Research, Life &amp; Values). 그래서 한국어 페이지도 같은 영어 제목을 쓰고, 아래 설명 한 줄만 한국어로 두는 걸 추천해요.</p>
+  <div class="titles">
+    <div class="option" data-choice="title-contact" onclick="toggleSelect(this)"><div class="t">Contact</div><div class="k">메뉴 이름과 같아요. 다른 페이지와 규칙이 맞아요. <span class="rec">추천</span></div></div>
+    <div class="option" data-choice="title-get-in-touch" onclick="toggleSelect(this)"><div class="t">Get in touch</div><div class="k">조금 더 다정한 말투. 메뉴는 Contact 그대로.</div></div>
+    <div class="option" data-choice="title-say-hello" onclick="toggleSelect(this)"><div class="t">Say hello</div><div class="k">가장 가볍고 친근해요. 메뉴는 Contact 그대로.</div></div>
+  </div>
+</div>
+</body>
+</html>
