@@ -731,6 +731,19 @@ describe('Contact', () => {
   });
 });
 
+describe('Research rows', () => {
+  it('gives paper titles the wide column and authors a narrow one', () => {
+    for (const page of ['research/index.html', 'ko/research/index.html']) {
+      const html = read(page);
+      expect(count(html, '<article class="item paper"'), page).toBe(count(html, '<article class="item'));
+    }
+    expect(read('projects/index.html')).not.toContain('class="item paper"');
+    const css = allCss();
+    expect(css).toMatch(/\.item\.paper\{[^}]*grid-template-columns:minmax\(0(px)?,\s?1fr\) 320px/);
+    expect(phoneCss(css)).toMatch(/\.item\.paper\{[^}]*grid-template-columns:1fr/);
+  });
+});
+
 describe('papers and roles behind the story graph', () => {
   const card = (html: string, title: string) => {
     const at = html.indexOf(title);

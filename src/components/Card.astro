@@ -1,11 +1,13 @@
 ---
 interface Props {
   id?: string;
+  /** An extra class for one kind of row, e.g. `paper` on the Research page. */
+  kind?: string;
 }
-const { id } = Astro.props;
+const { id, kind } = Astro.props;
 ---
 
-<article class="item" id={id}>
+<article class:list={['item', kind]} id={id}>
   <header class="item-head"><slot name="head" /></header>
   <div class="body"><slot /></div>
 </article>

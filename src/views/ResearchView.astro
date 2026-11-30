@@ -25,7 +25,7 @@ const papers = (await getCollection('research')).sort((a, b) => b.data.year - a.
       const d = entry.data;
       const text = locText(d.en, d.ko, lang);
       return (
-        <Card id={entry.id}>
+        <Card id={entry.id} kind="paper">
           <Fragment slot="head">
             <span class="s-title">{text.title}</span>
             <span class="s-meta">{d.venue ? `${d.venue} · ${d.year}` : d.year}</span>

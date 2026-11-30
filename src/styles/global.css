@@ -268,6 +268,8 @@ h1.page-title {
   border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(var(--header-h) + 24px);
 }
+/* Research: paper titles are long and author lists short, so the title gets the wide column */
+.item.paper { grid-template-columns: minmax(0, 1fr) 320px; }
 .item-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .item .s-title {
   font-family: var(--font-display);
@@ -374,6 +376,7 @@ h1.page-title {
 @media (max-width: 767px) {
   h1.page-title { font-size: 28px; margin-top: 24px; }
   .item { grid-template-columns: 1fr; gap: 8px; }
+  .item.paper { grid-template-columns: 1fr; }
   .item dl { grid-template-columns: 1fr; gap: 0; }
   .item dt { margin-top: 6px; }
 }
