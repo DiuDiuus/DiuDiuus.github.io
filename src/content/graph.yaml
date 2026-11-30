@@ -123,9 +123,10 @@ main:
         ko: 뉴스로 반도체 시장의 위험 지수를 만드는 일.
     - id: calib
       type: work
-      label: Rank-based calibration
+      label: Rank-informed calibration
       seed: 208
       sub: { en: methods paper, ko: 방법론 논문 }
+      link: { collection: research, id: rank-calibration }
       desc:
         en: Correcting text indices over time with expert rankings.
         ko: 전문가 순위로 텍스트 지수를 시점에 맞게 바로잡는 일.

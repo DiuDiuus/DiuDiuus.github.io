@@ -773,6 +773,13 @@ describe('papers and roles behind the story graph', () => {
     expect(read('index.html')).toContain('"href":"/research/#gad-attribution"');
     expect(read('ko/index.html')).toContain('"href":"/ko/research/#gad-attribution"');
   });
+  it('lists the rank-informed calibration paper with every author in the same short form, and links it from the graph', () => {
+    const c = decode(card(read('research/index.html'), 'Rank-Informed Calibration of Text-Based Indices'));
+    expect(c).not.toBe('');
+    expect(c).toContain('Kang, N., Kim, J., Lim, Y., Jang, J., & Im, J.');
+    expect(c).toMatch(/<span class="s-meta">\s*2025\s*<\/span>/);
+    expect(read('index.html')).toContain('"href":"/research/#rank-calibration"');
+  });
   it('never says a paper is submitted or under review', () => {
     for (const f of textFiles()) {
       const body = readFileSync(f, 'utf8');
