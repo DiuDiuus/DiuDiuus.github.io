@@ -538,7 +538,7 @@ describe('pages', () => {
     expect(count(read('projects/index.html'), '<article class="item"')).toBe(7);
     expect(count(read('index.html'), '<article class="item"')).toBe(0); // About shows the story graph instead
     expect(count(read('experience/index.html'), '<article class="item"')).toBe(4);
-    expect(decode(read('projects/index.html'))).toContain('Sensitive tabular and time-series data could not be shared freely');
+    expect(decode(read('projects/index.html'))).toContain('clinical-trial records could not be shared as they were');
     for (const f of walk(dist).filter((f) => f.endsWith('.html'))) {
       const html = readFileSync(f, 'utf8');
       expect(html, f).not.toContain('<details');

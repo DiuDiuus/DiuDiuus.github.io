@@ -1,18 +1,18 @@
 order: 5
 org: Yonsei University · Bank of Korea Knowledge Partnership Program
 start: "2025-07"
-end: "2025-09"
-tags: [NLP, Text mining, Central bank communication]
+end: "2025-12"
+tags: [NLP, Sentiment analysis, Topic modeling, Central bank communication]
 links: []
 en:
   title: Central Bank Communication Analysis (Sri Lanka)
-  summary: Text analysis of the Central Bank of Sri Lanka's monetary-policy communication, with hands-on Python training for its staff.
-  problem: The central bank wanted to know how clearly its monetary-policy communication reached the market.
-  approach: Measured the readability of press releases, the sentiment of releases and news (VADER and FinBERT), how closely news followed the releases, and their topics (LDA and BERTopic), then taught the same methods to central-bank staff in hands-on Python sessions.
-  result: Delivered a methods report and Python notebooks written for non-specialist staff.
+  summary: Text analysis of how the Central Bank of Sri Lanka's monetary-policy announcements reach the press.
+  problem: The Central Bank of Sri Lanka (CBSL) wanted to see, in data, how its monetary-policy announcements were carried by the press.
+  approach: Collected 329 articles from Sri Lankan English-language outlets (July 2023 to May 2025) and CBSL's monetary-policy press releases, and measured readability (Flesch, Gunning Fog), how closely news followed the releases (TF-IDF cosine and Sentence-BERT similarity), sentiment (VADER and a monthly FinBERT index) and topics (LDA and BERTopic).
+  result: Press sentiment moved from mostly negative in 2023 to neutral and positive by mid-2024, and coverage peaked around policy changes such as the move to a single policy rate. Delivered a methods report and Python notebooks that non-specialist staff can rerun.
 ko:
   title: 중앙은행 커뮤니케이션 분석 (스리랑카)
-  summary: 스리랑카 중앙은행의 통화정책 커뮤니케이션을 텍스트로 분석하고, 직원 대상 Python 실습 교육까지 진행
-  problem: 중앙은행은 통화정책 발표가 시장에 얼마나 명확하게 전달되는지 알고 싶어 했습니다.
-  approach: 보도자료의 가독성, 보도자료와 뉴스의 감성(VADER·FinBERT), 뉴스가 보도자료를 얼마나 따라가는지(유사도), 토픽(LDA·BERTopic)을 분석하고, 같은 방법을 중앙은행 직원들에게 Python 실습으로 가르쳤습니다.
-  result: 비전문가 직원도 따라 할 수 있는 방법론 보고서와 Python 노트북을 전달했습니다.
+  summary: 스리랑카 중앙은행의 통화정책 발표가 언론에 어떻게 전달되는지 텍스트로 분석
+  problem: 스리랑카 중앙은행(CBSL)은 통화정책 발표가 언론에 어떻게 전달되는지 데이터로 보고 싶어 했습니다.
+  approach: 2023년 7월부터 2025년 5월까지 스리랑카 영문 매체의 기사 329건과 CBSL 통화정책 보도자료를 모아, 가독성(Flesch, Gunning Fog), 뉴스가 보도자료를 얼마나 따라가는지(TF-IDF 코사인, Sentence-BERT 유사도), 감성(VADER, FinBERT 월별 감성지수), 토픽(LDA, BERTopic)을 분석했습니다.
+  result: 언론 감성은 2023년 부정 우세에서 2024년 중반 중립·긍정으로 바뀌었고, 기사량은 단일 정책금리 도입 같은 정책 변화 때 정점을 찍었습니다. 비전문가 직원도 다시 돌려 볼 수 있는 방법론 보고서와 Python 노트북을 전달했습니다.

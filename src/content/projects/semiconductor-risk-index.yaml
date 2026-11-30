@@ -1,16 +1,18 @@
 order: 4
-org: Greta Inc.
-start: "2022-05"
-end: "2025-01"
-tags: [NLP, Text mining, Risk index]
+org: Greta Inc. · Yonsei University
+start: "2023-09"
+end: "2025-12"
+tags: [NLP, Text mining, Risk index, Event detection]
 links: []
 en:
   title: Semiconductor Market Risk Index
-  summary: A text-based risk index for the semiconductor market, built from news data.
-  problem: Industry monitoring and policy planning needed a risk signal for the semiconductor market.
-  approach: Developed a text-based market risk index from news data using NLP and text mining techniques.
+  summary: A news-based risk index for the semiconductor market, built over three years of research for the Korea Information Society Development Institute (KISDI).
+  problem: KISDI needed an indicator that tracks where risk in the semiconductor market is building, whether in policy, diplomacy, the market itself, the macroeconomy or external shocks.
+  approach: Collected 1.25 million Naver News articles from 2010 onward with 376 chip terms and company names, grouped each factor's vocabulary with Korean morphological analysis and word2vec, and built five factor indices and a composite from how word use differs between risky and normal periods (a mixture model fitted by EM). Checked the indices against major events found automatically in the news (EvMine, named with GPT-4o) and judged by experts.
+  result: Ran as three consecutive KISDI projects, a supply-chain network in 2023, the index in 2024, and its validation and calibration in 2025. The calibration method, which corrects the index with expert rankings, became the paper Rank-Informed Calibration of Text-Based Indices (2026).
 ko:
   title: 반도체 시장 리스크 지수
-  summary: 뉴스 데이터로 만든 텍스트 기반 반도체 시장 리스크 지수
-  problem: 산업 모니터링과 정책 수립을 위해 반도체 시장의 리스크를 보여주는 지표가 필요했습니다.
-  approach: NLP와 텍스트마이닝 기법으로 뉴스 데이터에서 텍스트 기반 시장 리스크 지수를 개발했습니다.
+  summary: 정보통신정책연구원(KISDI)과 3년 동안 만든, 뉴스로 읽는 반도체 시장 위험 지수
+  problem: KISDI는 반도체 시장의 위험이 정책, 외교, 시장, 거시경제, 외부충격 가운데 어디서 커지는지 꾸준히 지켜볼 지표가 필요했습니다.
+  approach: 2010년부터의 네이버 뉴스 125만 건을 반도체 용어와 기업명 376개로 모으고, 형태소 분석과 word2vec으로 요인별 어휘를 묶은 뒤, 위험 시기와 평상시의 어휘 차이(EM으로 추정한 혼합모형)로 요인별 지수 5개와 종합지수를 만들었습니다. 뉴스에서 자동으로 찾은 주요 사건(EvMine, 이름은 GPT-4o로 붙임)을 전문가 판단과 맞춰 보며 지수를 검증했습니다.
+  result: 2023년 공급망 네트워크, 2024년 지수 개발, 2025년 검증과 보정까지 KISDI 과제 3년으로 이어졌습니다. 전문가 순위로 지수를 보정한 방법은 논문 Rank-Informed Calibration of Text-Based Indices(2026)가 되었습니다.

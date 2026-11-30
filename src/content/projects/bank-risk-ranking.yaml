@@ -1,15 +1,17 @@
 order: 3
 org: Yonsei University · Bank of Korea Knowledge Partnership Program
 start: "2026-06"
-tags: [Financial risk, Risk ranking, Early warning]
+tags: [Financial risk, Risk ranking, Stress scenarios, Web service]
 links: []
 en:
   title: Bank Risk Ranking Service (Vietnam)
-  summary: A service for the State Bank of Vietnam that scores and ranks banks by risk under stress scenarios.
-  problem: Supervisors needed to see at a glance which banks to examine first, and the earlier early-warning model had lessons to build on.
-  approach: Turned the lessons of the earlier early-warning model into scenario-based risk scores from bank financial statements, and built a service that ranks banks and lets users set the risk threshold themselves.
+  summary: A web service for the State Bank of Vietnam that ranks banks by risk under stress scenarios, with no past crisis to learn from.
+  problem: The State Bank of Vietnam needed to decide which banks to examine first, but had no past bank crisis to learn from.
+  approach: In place of crisis cases, assumed five stress scenarios (credit-loss deterioration, liquidity and funding strain, capital erosion and others), weighted nine bank financial indicators toward each one, and scored and ranked banks with bank-level out-of-fold cross-validation averaged over ten runs. Built it into a five-step web service that loads the data, assigns columns, takes the scenarios, checks them before running, and compares rankings across scenarios under a risk threshold the user sets.
+  result: On a 400-record example, out-of-fold scoring and averaging raised the rank agreement between random seeds from 0.30 to 0.93 and cut extreme scores from 36% to under 0.5%. Delivered the service with a demo video and an interim report.
 ko:
   title: 은행 위험 순위 서비스 (베트남)
-  summary: 베트남 중앙은행을 위해 스트레스 시나리오에서 은행별 위험 점수와 순위를 보여주는 서비스
-  problem: 감독 당국이 어떤 은행부터 살펴봐야 할지 한눈에 알 수 있어야 했고, 앞선 조기경보 모형에서 얻은 교훈을 반영해야 했습니다.
-  approach: 앞선 조기경보 모형의 교훈을 바탕으로 은행 재무제표에서 시나리오별 위험 점수를 만들고, 은행 순위를 보여주며 위험 기준을 사용자가 직접 정할 수 있는 서비스를 만들었습니다.
+  summary: 위기 사례가 없어도 스트레스 시나리오별로 은행의 위험 순위를 보여주는, 베트남 중앙은행을 위한 웹 서비스
+  problem: 베트남 중앙은행(SBV)은 어떤 은행부터 살펴봐야 할지 정해야 했지만, 배울 수 있는 은행 위기 사례가 없었습니다.
+  approach: 위기 사례 대신 스트레스 시나리오 5개(신용손실 악화, 유동성·조달 압박, 자본 잠식 등)를 가정하고, 은행 재무지표 9개를 시나리오에 맞게 가중해 은행 단위 교차검증과 10회 반복 평균으로 위험 점수와 순위를 냈습니다. 이를 데이터 불러오기, 변수 지정, 시나리오 입력, 사전 점검, 시나리오별 순위 비교(위험 기준은 사용자가 조절)의 다섯 단계로 쓰는 웹 서비스로 만들었습니다.
+  result: 400건 예제에서 교차검증 점수와 반복 평균으로 시드 간 순위 일치도를 0.30에서 0.93으로 높이고, 극단 점수 비율을 36%에서 0.5% 아래로 줄였습니다. 시연 영상, 중간보고서와 함께 서비스를 전달했습니다.

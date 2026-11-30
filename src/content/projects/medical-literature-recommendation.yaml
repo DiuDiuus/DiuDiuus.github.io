@@ -2,15 +2,17 @@ order: 7
 org: Tesser Inc.
 start: "2021-01"
 end: "2021-03"
-tags: [NLP, Recommendation, Similarity search]
+tags: [NLP, Recommendation, BERT, Similarity search]
 links: []
 en:
   title: Medical Research Recommendation
   summary: Recommending relevant case reports by analyzing medical literature.
-  problem: Relevant case reports had to be identified from a large body of medical literature.
-  approach: Developed a text-based recommendation system using NLP-based document representations and similarity search.
+  problem: Relevant case reports had to be found in a large body of medical literature.
+  approach: Represented documents with BERT-family language-model embeddings and recommended the closest case reports by similarity search.
+  result: Handed the recommendation algorithm to Tesser's AI research team. It was where my text-mining work began.
 ko:
   title: 의학 연구 추천 시스템
   summary: 의학 문헌을 분석해 관련 증례 보고를 추천
   problem: 방대한 의학 문헌 속에서 관련 있는 증례 보고를 찾아내야 했습니다.
-  approach: NLP 기반 문서 표현과 유사도 검색을 활용한 텍스트 기반 추천 시스템을 개발했습니다.
+  approach: BERT 계열 언어모델로 문서를 임베딩하고, 유사도 검색으로 가장 가까운 증례 보고를 추천했습니다.
+  result: 추천 알고리즘을 Tesser AI 연구팀에 전달했고, 이후 이어진 텍스트 마이닝 작업의 출발점이 되었습니다.

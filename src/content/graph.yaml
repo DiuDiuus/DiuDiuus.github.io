@@ -153,8 +153,8 @@ main:
       sub: { en: Vietnam · Greta · Yonsei, ko: 베트남 · Greta · 연세대 }
       link: { collection: projects, id: financial-early-warning }
       desc:
-        en: Building an early-warning model for a national financial system.
-        ko: 한 나라 금융 시스템의 조기경보 모형을 만드는 일.
+        en: Building models that flag financial institutions heading for distress.
+        ko: 부실해질 금융기관을 미리 가려내는 모형을 만드는 일.
     - id: bank
       type: work
       label: Bank risk ranking

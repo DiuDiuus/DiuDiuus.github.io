@@ -111,7 +111,7 @@ describe('CV-derived content', () => {
   it('uses the CV project names (and the two later research projects) as titles', () => {
     const cvTitles = [
       'Synthetic Data Generation',
-      'Data Integration',
+      'Boiler Tube Life Prediction',
       'Financial Early Warning System',
       'Semiconductor Market Risk Index',
       'Medical Research Recommendation',

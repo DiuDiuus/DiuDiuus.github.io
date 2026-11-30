@@ -1,16 +1,18 @@
 order: 2
-org: Greta Inc.
+org: Greta Inc. · Yonsei University
 start: "2022-05"
-end: "2025-01"
-tags: [Financial risk, Early warning, Predictive modeling]
+end: "2025-12"
+tags: [Financial risk, Early warning, Mixed models, XGBoost]
 links: []
 en:
   title: Financial Early Warning System (Vietnam)
-  summary: An early warning system for Vietnam's financial sector, built for a crisis management capacity-building project.
-  problem: As part of a crisis management capacity-building project, Vietnam's financial sector needed a way to detect signals of potential systemic stress early.
-  approach: Constructed macro-financial indicators and built predictive models that detect signals of potential systemic stress.
+  summary: Early-warning models that flag financial institutions heading for distress, built for Vietnam's financial supervisor in a KOICA project led by Korea's Financial Supervisory Service.
+  problem: Vietnam's financial supervisor (the NFSC, whose work moved to the State Securities Commission in 2025) needed models that pick out banks and other financial institutions likely to become distressed.
+  approach: Because security rules kept Vietnam's raw data out of reach, built the models first on Korean supervisory reports for four sectors (banks, securities, life and non-life insurance) and carried them over through the variables both countries collect. Modelled capital ratios one year ahead (linear, linear mixed and random forest models) and classified distressed institutions (logistic regression and XGBoost), all inside an R Shiny app.
+  result: The linear mixed model had the lowest RMSE in all four sectors, and the XGBoost classifier for banks reached 0.88 accuracy. Taught the data and classification-model sessions for Vietnamese supervisors at a December 2024 workshop in Nha Trang.
 ko:
   title: 금융 조기경보시스템 (베트남)
-  summary: 위기관리 역량강화 사업의 일환으로 만든 베트남 금융부문 조기경보시스템
-  problem: 위기관리 역량강화 사업의 일환으로, 베트남 금융부문의 잠재적 시스템 리스크 신호를 미리 포착할 방법이 필요했습니다.
-  approach: 거시금융 지표를 구축하고, 잠재적 시스템 리스크 신호를 탐지하는 예측 모형을 개발했습니다.
+  summary: KOICA가 지원하고 금융감독원이 이끈 사업에서, 베트남 감독 당국을 위해 부실해질 금융기관을 미리 가려내는 조기경보 모형
+  problem: 베트남 감독 당국(NFSC, 2025년에 국가증권위원회로 이관)은 부실해질 은행과 금융기관을 미리 가려낼 모형이 필요했습니다.
+  approach: 보안 규정 때문에 베트남 원자료를 볼 수 없어, 한국 금융감독원의 4개 업권(은행, 증권, 생명보험, 손해보험) 업무보고서로 먼저 모형을 만들고 두 나라에 공통으로 있는 변수로 옮겼습니다. 1년 뒤 자본비율을 예측하는 모형(선형, 선형혼합, 랜덤포레스트)과 부실 기관 분류 모형(로지스틱, XGBoost)을 만들어 R Shiny 앱에 담았습니다.
+  result: 선형혼합모형이 네 업권 모두에서 RMSE가 가장 작았고, 은행 부실 분류(XGBoost)의 정확도는 0.88이었습니다. 2024년 12월 냐짱 연수에서 베트남 감독 당국 직원들에게 데이터와 분류 모형을 강의했습니다.

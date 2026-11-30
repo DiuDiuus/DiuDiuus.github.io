@@ -2,15 +2,17 @@ order: 1
 org: Greta Inc.
 start: "2022-05"
 end: "2025-01"
-tags: [Synthetic data, Privacy, Tabular & time series]
+tags: [Synthetic data, Privacy, Statistical matching, Julia & Python]
 links: []
 en:
   title: Synthetic Data Generation System
-  summary: A system for sharing sensitive tabular and time-series data safely through synthetic data.
-  problem: Sensitive tabular and time-series data could not be shared freely because of privacy constraints.
-  approach: Designed and developed a synthetic data generation system for secure, privacy-preserving data sharing, and evaluated the synthetic outputs on statistical fidelity, downstream ML utility, and disclosure risk.
+  summary: Synthegra, Greta's synthetic data product, which lets sensitive tabular and time-series data be shared and joined safely.
+  problem: Sensitive data such as clinical-trial records could not be shared as they were, so clients needed synthetic data that kept the statistical properties of the original.
+  approach: Built the synthesis engine (CART-based sequential generation with raking, handling missing values and repeated measures), the metrics that score utility and disclosure risk together (DUPI, pMSE), and the Docker web service that ships them as Synthegra (v0.1–0.2.1). Added statistical matching, which joins two datasets with no shared ID by aligning variables and category values and pairing records by nearest neighbours or propensity scores.
+  result: On the public UCI Adult benchmark (32,561 rows) the engine synthesized the data in 8.3 seconds, against 38.5 seconds for synthpop CART and about 25 minutes for CTGAN. Begun for a clinical-trial data client, it was later applied to smart-meter time series from 3,267 households in two apartment complexes.
 ko:
   title: 합성데이터 생성 시스템
-  summary: 민감한 정형·시계열 데이터를 합성데이터로 안전하게 공유하는 시스템
-  problem: 민감한 정형·시계열 데이터는 개인정보 보호 문제로 자유롭게 공유하기 어려웠습니다.
-  approach: 안전하고 프라이버시를 보호하는 데이터 공유를 위해 합성데이터 생성 시스템을 설계·개발했고, 생성된 데이터를 통계적 충실도, 다운스트림 ML 활용도, 노출 위험 측면에서 평가했습니다.
+  summary: 민감한 정형·시계열 데이터를 안전하게 나누고 결합할 수 있게 하는 Greta의 합성데이터 제품 Synthegra
+  problem: 임상시험 자료처럼 민감한 데이터는 그대로 나눌 수 없어서, 원자료의 통계적 성질을 지키는 합성데이터가 필요했습니다.
+  approach: 결측과 반복 측정을 다루는 합성 엔진(CART 기반 순차 조건부 생성과 범주 레이킹), 효용과 노출 위험을 함께 재는 평가 지표(DUPI, pMSE), 이를 Docker로 묶은 웹 서비스 Synthegra(v0.1–0.2.1)를 만들었습니다. 공통 식별자가 없는 두 데이터를 잇는 통계적 매칭 기능도 넣어, 변수 이름과 범주 값을 맞추고 최근접 이웃이나 성향점수로 레코드를 짝짓게 했습니다.
+  result: 공개 벤치마크(UCI Adult, 32,561행)에서 합성 시간이 8.3초로 synthpop CART(38.5초)와 CTGAN(약 25분)보다 짧았습니다. 임상시험 데이터 의뢰로 시작해 아파트 2개 단지 3,267세대의 스마트미터 시계열에도 적용했습니다.
