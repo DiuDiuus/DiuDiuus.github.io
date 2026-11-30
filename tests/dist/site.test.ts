@@ -765,6 +765,14 @@ describe('papers and roles behind the story graph', () => {
     expect(c).not.toBe('');
     expect(c).toMatch(/<span class="s-meta">\s*2026\s*<\/span>/);
   });
+  it('lists the graph anomaly detection paper with authors and year only, and links it from the graph', () => {
+    const c = decode(card(read('research/index.html'), 'Matched-Comparison Performance Attribution for Graph Anomaly Detection'));
+    expect(c).not.toBe('');
+    expect(c).toMatch(/<span class="s-meta">\s*2026\s*<\/span>/);
+    expect(c).toContain('Kim, J., & Im, J.');
+    expect(read('index.html')).toContain('"href":"/research/#gad-attribution"');
+    expect(read('ko/index.html')).toContain('"href":"/ko/research/#gad-attribution"');
+  });
   it('never says a paper is submitted or under review', () => {
     for (const f of textFiles()) {
       const body = readFileSync(f, 'utf8');

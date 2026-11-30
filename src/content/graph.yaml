@@ -31,6 +31,7 @@ main:
       label: Performance attribution
       seed: -18
       sub: { en: Ph.D. research, ko: 박사 연구 }
+      link: { collection: research, id: gad-attribution }
       desc:
         en: Separating what a graph model learns from what it is allowed to see.
         ko: 그래프 모델이 배운 것과 볼 수 있었던 것을 나눠서 평가하는 일.
