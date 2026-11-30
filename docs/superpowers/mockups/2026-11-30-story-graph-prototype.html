@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive story graph v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+  body { margin:0; background:#EDEAE4; font-family:'Pretendard Variable','DM Sans',sans-serif; color:#1B2238; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  .q { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+  .qs { margin: 0 0 18px; color:#555a6c; font-size: 14px; line-height: 1.65; }
+  .site { background:#F7F4EF; border-radius:10px; border:1px solid #d8d3ca; padding: 26px 40px 26px; font-family:'DM Sans',sans-serif; color:#1B2238; }
+  .lbl { display:flex; justify-content:space-between; font-size:10.5px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:#686C7E; padding-bottom:7px; border-bottom:1px solid #1B2238; }
+  .lbl em { font-style:normal; letter-spacing:0; text-transform:none; font-size:12px; color:#686C7E; }
+  .wrap { position: relative; }
+  svg { width:100%; height:auto; display:block; touch-action: none; }
+  .link { stroke:#C4BFB6; stroke-width:1; transition: stroke .2s, opacity .2s; }
+  .node { cursor: pointer; transition: opacity .2s; }
+  .node text { paint-order: stroke; stroke: #F7F4EF; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .node .k { font: 500 13.5px 'DM Sans',sans-serif; fill:#1B2238; }
+  .node.theme .k, .node.interest .k { font: 600 14.5px 'DM Sans',sans-serif; }
+  .node .sub { font: 11.5px 'DM Sans',sans-serif; fill:#686C7E; }
+  .node.me .k { font: 450 16px 'Fraunces',serif; fill:#F7F4EF; stroke:none; }
+  .dimmed { opacity: .16; }
+  .hot { stroke:#E895A8 !important; stroke-width:2.2px !important; opacity:1 !important; }
+  .node.sel circle.dot { stroke:#E895A8; stroke-width:3px; }
+
+  .card { position:absolute; width: 270px; background:#FFFDF9; border:1px solid #1B2238; border-radius:4px; box-shadow: 6px 6px 0 #E895A8; padding: 14px 16px 12px; font-size:13px; pointer-events:none; opacity:0; transition: opacity .15s; }
+  .card.show { opacity:1; }
+  .card h3 { font-family:'Fraunces',serif; font-weight:450; font-size:19px; letter-spacing:-.01em; margin: 0 0 2px; line-height:1.2; }
+  .card .sub { font-size:11.5px; color:#686C7E; margin: 0 0 6px; }
+  .card .desc { font-size:13.5px; color:#1B2238; line-height:1.45; margin: 0 0 8px; }
+  .card ul { list-style:none; margin:0; padding:0; display:grid; gap:5px; }
+  .card li { color:#4A5068; line-height:1.4; padding-left:13px; position:relative; font-size:12.5px; }
+  .card li::before { content:'→'; position:absolute; left:0; color:#E895A8; }
+  .card li b { color:#1B2238; font-weight:600; }
+
+  .below { display:grid; grid-template-columns: 1fr auto; gap: 10px 24px; align-items:start; border-top:1px solid #DCD7CE; padding-top: 12px; }
+  .stories { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .stories .cap { font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:#686C7E; margin-right:6px; }
+  .chip { font: 12.5px 'DM Sans',sans-serif; padding:4px 12px; border-radius:99px; border:1px solid #D3CCC1; background:none; color:#1B2238; cursor:pointer; }
+  .chip:hover, .chip.on { border-color:#E895A8; color:#C27387; }
+  .legend { display:flex; gap:14px; font-size:11.5px; color:#686C7E; }
+  .legend span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  .steps { grid-column: 1 / -1; font-size:13px; color:#4A5068; min-height: 96px; border-top:1px solid #E3DDD3; padding-top:10px; }
+  .info { display:grid; grid-template-columns: 280px 1fr; gap: 8px 28px; }
+  .info h3 { font-family:'Fraunces',serif; font-weight:450; font-size:19px; letter-spacing:-.01em; margin: 0; line-height:1.2; }
+  .info .sub { font-size:11.5px; color:#686C7E; margin: 2px 0 4px; }
+  .info .desc { font-size:13.5px; color:#1B2238; line-height:1.45; margin:0; }
+  .info ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns: 1fr 1fr; gap:5px 22px; }
+  .info li { color:#4A5068; line-height:1.4; padding-left:13px; position:relative; font-size:12.5px; }
+  .info li::before { content:'→'; position:absolute; left:0; color:#E895A8; }
+  .info li b { color:#1B2238; font-weight:600; }
+  .steps b { color:#1B2238; font-weight:600; }
+  .steps .arrow { color:#E895A8; margin: 0 6px; }
+  .thread { font-size: 13px; color:#4A5068; }
+  .thread b { color:#1B2238; }
+  .note { margin-top: 18px; font-size: 13px; color:#555a6c; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="q">인터랙티브 그래프 시안 (2) — 직접 만져 보세요</p>
+  <p class="qs"><b>점에 마우스를 올리거나 누르면</b> 이어진 것들이 장미색으로 켜지고, 그래프 바로 아래에 설명 한 문장과 '왜 이어지는지'가 나와요. <b>점을 끌어</b> 옮길 수 있어요. 아래 <b>이야기 버튼</b>은 한 줄기 이야기를 켜요. 빈 곳을 누르면 처음으로.<br>
+  키워드(검은 점)는 안쪽, 일·논문(흰 점)은 바깥쪽이고, 같은 이야기끼리 가까이 모았어요. 이야기끼리 넘나드는 선이 많아서 '네 갈래 길'이 아니라 서로 얽힌 그물로 보이게 했어요. 문구는 모두 초안이에요.</p>
+
+  <div class="site">
+    <div class="lbl"><span>How it connects</span><em>hover · tap · drag</em></div>
+    <div class="wrap" id="wrap">
+      <svg id="g" viewBox="0 0 980 540" role="img" aria-label="A network of Jiwoo Kim's research keywords and work"></svg>
+    </div>
+    <div class="below">
+      <div class="stories" id="stories"><span class="cap">Follow a story</span></div>
+      <div class="legend">
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#1B2238"/></svg>keyword</span>
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#1B2238" stroke-width="1.5"/></svg>work · paper</span>
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#E895A8"/></svg>interest</span>
+      </div>
+      <div class="steps" id="steps"><span class="thread"><b>The thread:</b> I take a practical problem, ask whether it is measured fairly, and write it up.</span></div>
+    </div>
+  </div>
+  <p class="note">실제 사이트에서는: '움직임 줄이기' 설정이면 처음부터 멈춘 그림으로 보여요. 휴대폰에서는 같은 그래프를 화면 폭에 맞추고 끌기 없이 누르기만 써요. 아래 설명 칸의 링크로 해당 프로젝트·논문 항목으로 가요.</p>
+</div>
+
+<script>
+// cluster: 1 crime→graphs, 2 synthetic→energy, 3 text→measurement, 4 early warning→ranking
+const nodes = [
+  { id:'me', type:'me', label:'Jiwoo Kim' },
+  { id:'fincrime', c:1, type:'interest', label:'Financial crime', desc:'Fraud and money laundering: the problem that drew me to graphs.' },
+  { id:'gad', c:1, type:'theme', label:'Graph anomaly detection', desc:'Spotting unusual nodes in networks, and judging fairly which models do it best.' },
+  { id:'attrib', c:1, type:'work', label:'Performance attribution', sub:'Ph.D. research', desc:'Separating what a graph model learns from what it is allowed to see.' },
+  { id:'trace', c:1.5, type:'work', label:'Illicit-address ranking', sub:'TRACE · IEEE BigData ’26 workshop', desc:'Ranking illicit Bitcoin addresses with transaction-aware graph features.' },
+  { id:'sizebias', c:1.6, type:'theme', label:'Size bias', desc:'Why what you pick at random tends to be bigger than average.' },
+  { id:'syn', c:2, type:'theme', label:'Synthetic data', desc:'Making realistic stand-in data so private records can stay private.' },
+  { id:'energy', c:2, type:'theme', label:'Energy systems', desc:'Data problems from the power grid, from smart meters to AI data centers.' },
+  { id:'synsys', c:2, type:'work', label:'Synthetic data system', sub:'Greta · 2022–25', desc:'Building a data synthesis engine used in client projects.' },
+  { id:'sensors', c:2, type:'work', label:'Doubly structured synthesis', sub:'Sensors 2024', desc:'Synthesizing smart-meter time series that keep household and time structure.' },
+  { id:'curtail', c:1.8, type:'work', label:'Quantized power curtailment', sub:'AI data centers · submitted', desc:'Showing why pausing whole AI jobs overshoots a grid’s power request.' },
+  { id:'text', c:3, type:'theme', label:'Text mining', desc:'Turning documents and news into signals that can be measured.' },
+  { id:'medical', c:3, type:'work', label:'Medical literature search', sub:'Tesser · 2021', desc:'Building document-similarity search for medical research.' },
+  { id:'semi', c:3.4, type:'work', label:'Semiconductor risk index', sub:'Greta · Yonsei', desc:'Building a news-based risk index for the chip market.' },
+  { id:'calib', c:3.7, type:'work', label:'Rank-based calibration', sub:'methods paper', desc:'Correcting text indices over time with expert rankings.' },
+  { id:'ews', c:4, type:'theme', label:'Early warning', desc:'Reading risk signals early enough for people to act.' },
+  { id:'rank', c:4.5, type:'theme', label:'Ranking for review', desc:'Ordering cases so a person checks the riskiest first.' },
+  { id:'vews', c:4, type:'work', label:'Financial early warning', sub:'Vietnam · Greta · Yonsei', desc:'Building an early-warning model for a national financial system.' },
+  { id:'bank', c:4.4, type:'work', label:'Bank risk ranking', sub:'2026', desc:'Turning early-warning lessons into a bank-by-bank risk ranking.' },
+];
+const links = [
+  ['me','gad','my Ph.D. focus'], ['me','syn','three years of it at Greta'], ['me','text','where I started, at Tesser'],
+  ['me','ews','risk work with Greta and Yonsei'], ['me','energy','an energy-systems research center, 2026–'], ['me','fincrime','what I care about'],
+  ['fincrime','gad','scouting fraud, policing and audit problems led me to graphs'], ['fincrime','trace','money laundering on Bitcoin'],
+  ['gad','attrib','the core question of my Ph.D.'], ['gad','trace','graph features rank illicit addresses'],
+  ['attrib','trace','same rule: judge what a model sees apart from how it learns'],
+  ['syn','synsys','built at Greta'], ['synsys','sensors','the engine, applied to smart-meter data, became a paper'],
+  ['sensors','energy','smart-meter data brought me to energy research'], ['energy','curtail','can a data center cut exactly the power it is asked to?'],
+  ['curtail','sizebias','the overshoot follows the size-biased mean'], ['sizebias','gad','the same bias makes your friends seem more popular, on graphs'],
+  ['text','medical','document similarity'], ['text','semi','news as a risk signal'], ['medical','semi','search skills grew into a news index'],
+  ['semi','calib','indices drift over time, so I calibrated them'], ['calib','attrib','both ask whether a measurement is fair'],
+  ['ews','vews','early warning for a whole financial system'], ['ews','semi','an index that warns early'], ['vews','bank','its lessons became a ranking service'],
+  ['rank','bank','banks ordered by risk'], ['rank','trace','addresses ordered by risk'], ['rank','calib','rankings as ground truth'],
+].map(([source,target,why]) => ({ source, target, why }));
+const stories = [
+  { name:'Financial crime → graphs', path:['fincrime','gad','attrib','trace'] },
+  { name:'Synthetic data → the power grid', path:['syn','synsys','sensors','energy','curtail','sizebias'] },
+  { name:'Text → fair measurement', path:['text','medical','semi','calib','attrib'] },
+  { name:'Early warning → risk ranking', path:['ews','vews','bank','rank','trace'] },
+];
+
+const W = 980, H = 540, cx = W/2, cy = H/2;
+const RX = { theme: 175, interest: 175, work: 300 }, RY = { theme: 118, interest: 118, work: 212 };
+// cluster c → angle (1 = upper right, 2 = lower right, 3 = lower left, 4 = upper left)
+const angle = c => (-45 + (c - 1) * 90) * Math.PI / 180;
+const byId = new Map(nodes.map(n => [n.id, n]));
+// seed angles (degrees, 0 = right, clockwise): related things start side by side
+const seed = { gad:-20, fincrime:-62, sizebias:22, energy:62, syn:102, text:160, ews:205, rank:252,
+  trace:-90, attrib:-18, curtail:14, sensors:52, synsys:92, medical:136, semi:172, calib:208, vews:238, bank:270 };
+nodes.forEach(n => {
+  if (n.type === 'me') { n.x = n.fx = cx; n.y = n.fy = cy; return; }
+  const a = seed[n.id] * Math.PI / 180;
+  n.x = cx + Math.cos(a) * RX[n.type]; n.y = cy + Math.sin(a) * RY[n.type];
+});
+const neighbors = new Map(nodes.map(n => [n.id, []]));
+links.forEach(l => { neighbors.get(l.source).push([l.target, l.why]); neighbors.get(l.target).push([l.source, l.why]); });
+
+// elliptical ring force: keywords on the inner ellipse, work on the outer one
+function ellipse(strength) {
+  return alpha => nodes.forEach(n => {
+    if (n.type === 'me') return;
+    const dx = (n.x - cx) / RX[n.type], dy = (n.y - cy) / RY[n.type];
+    const r = Math.hypot(dx, dy) || 1e-6, k = (1 - r) / r * strength * alpha;
+    n.vx += dx * k * RX[n.type]; n.vy += dy * k * RY[n.type];
+  });
+}
+const sim = d3.forceSimulation(nodes)
+  .force('link', d3.forceLink(links).id(d => d.id).distance(110).strength(0.03))
+  .force('ring', ellipse(0.9))
+  .force('charge', d3.forceManyBody().strength(-140).distanceMax(220))
+  .force('collide', d3.forceCollide(d => d.type === 'me' ? 52 : 40))
+  .stop();
+for (let i = 0; i < 500; i++) sim.tick();
+const clamp = n => { n.x = Math.max(28, Math.min(W - 28, n.x)); n.y = Math.max(26, Math.min(H - 26, n.y)); };
+nodes.forEach(clamp);
+
+const svg = d3.select('#g');
+const link = svg.append('g').selectAll('line').data(links).join('line').attr('class','link');
+const node = svg.append('g').selectAll('g').data(nodes).join('g').attr('class', d => 'node ' + d.type);
+node.filter(d => d.type === 'me').append('circle').attr('class','dot').attr('r', 36).attr('fill', '#1B2238');
+node.filter(d => d.type === 'me').append('text').attr('class','k').attr('text-anchor','middle').attr('y', -2).text('Jiwoo');
+node.filter(d => d.type === 'me').append('text').attr('class','k').attr('text-anchor','middle').attr('y', 16).style('fill','#E895A8').text('Kim');
+node.filter(d => d.type === 'theme').append('circle').attr('class','dot').attr('r', 8).attr('fill','#1B2238');
+node.filter(d => d.type === 'interest').append('circle').attr('class','dot').attr('r', 8).attr('fill','#E895A8');
+node.filter(d => d.type === 'work').append('circle').attr('class','dot').attr('r', 6.5).attr('fill','#fff').attr('stroke','#1B2238').attr('stroke-width',1.5);
+node.filter(d => d.type !== 'me').append('text').attr('class','k').text(d => d.label);
+node.filter(d => d.sub).append('text').attr('class','sub').text(d => d.sub);
+
+const side = d => d.x < cx - 40 ? 'left' : d.x > cx + 40 ? 'right' : 'mid';
+function draw() {
+  link.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+  node.attr('transform', d => `translate(${d.x},${d.y})`).each(function (d) {
+    if (d.type === 'me') return;
+    const s = side(d), g = d3.select(this);
+    const anchor = s === 'left' ? 'end' : s === 'right' ? 'start' : 'middle';
+    const dx = s === 'left' ? -13 : s === 'right' ? 13 : 0;
+    const ky = s === 'mid' ? (d.y < cy ? (d.sub ? -29 : -15) : 24) : (d.sub ? -1 : 5);
+    g.select('text.k').attr('text-anchor', anchor).attr('x', dx).attr('y', ky);
+    g.select('text.sub').attr('text-anchor', anchor).attr('x', dx).attr('y', ky + 14);
+  });
+}
+draw();
+sim.on('tick', () => { nodes.forEach(clamp); draw(); });
+
+const steps = document.getElementById('steps'), threadHTML = steps.innerHTML;
+let selected = null, story = null;
+
+function showCard(d) {
+  if (d.type === 'me') { steps.innerHTML = threadHTML; return; }
+  const rel = neighbors.get(d.id).filter(([id]) => id !== 'me');
+  steps.innerHTML = `<div class="info"><div><h3>${d.label}</h3>${d.sub ? `<p class="sub">${d.sub}</p>` : ''}<p class="desc">${d.desc}</p></div>
+    <ul>${rel.map(([id, why]) => `<li><b>${byId.get(id).label}</b> — ${why}</li>`).join('')}</ul></div>`;
+}
+function focusNode(d) {
+  const near = new Set([d.id, ...neighbors.get(d.id).map(([id]) => id)]);
+  node.classed('dimmed', n => !near.has(n.id)).classed('sel', n => n.id === d.id);
+  link.classed('hot', l => l.source.id === d.id || l.target.id === d.id)
+      .classed('dimmed', l => !(l.source.id === d.id || l.target.id === d.id));
+  showCard(d);
+}
+function showStory(i) {
+  story = i; selected = null;
+  const p = stories[i].path, set = new Set(p), key = (a, b) => [a, b].sort().join('|');
+  const pairs = new Set(p.slice(1).map((id, k) => key(p[k], id)));
+  node.classed('dimmed', n => !set.has(n.id)).classed('sel', false);
+  link.classed('hot', l => pairs.has(key(l.source.id, l.target.id))).classed('dimmed', l => !pairs.has(key(l.source.id, l.target.id)));
+  steps.innerHTML = `<b>${byId.get(p[0]).label}</b>` + p.slice(1).map((id, k) => {
+    const w = neighbors.get(p[k]).find(([n]) => n === id);
+    return `<span class="arrow">→</span><b>${byId.get(id).label}</b> <span>(${w ? w[1] : ''})</span>`;
+  }).join('');
+  document.querySelectorAll('.chip').forEach((b, j) => b.classList.toggle('on', j === i));
+}
+function clear() {
+  selected = null; story = null;
+  node.classed('dimmed', false).classed('sel', false); link.classed('hot', false).classed('dimmed', false);
+  steps.innerHTML = threadHTML; document.querySelectorAll('.chip').forEach(b => b.classList.remove('on'));
+}
+const st = document.getElementById('stories');
+stories.forEach((s, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = s.name; b.onclick = (e) => { e.stopPropagation(); story === i ? clear() : showStory(i); }; st.appendChild(b); });
+
+node.on('mouseenter', (e, d) => { if (!selected && story === null) focusNode(d); })
+    .on('mouseleave', () => { if (!selected && story === null) clear(); })
+    .on('click', (e, d) => { e.stopPropagation(); story = null; document.querySelectorAll('.chip').forEach(b => b.classList.remove('on')); steps.innerHTML = threadHTML; selected = d.id; focusNode(d); });
+svg.on('click', clear);
+node.call(d3.drag()
+  .on('start', (e, d) => { if (!e.active) sim.alphaTarget(0.12).restart(); d.fx = d.x; d.fy = d.y; })
+  .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
+  .on('end', (e, d) => { if (!e.active) sim.alphaTarget(0); if (d.type !== 'me') { d.fx = null; d.fy = null; } else { d.fx = cx; d.fy = cy; } }));
+</script>
+</body>
+</html>
