@@ -68,6 +68,15 @@ Life & Values(`src/content/beyond/`) 항목의 `kind`는 세 가지예요. `valu
 
 `ko:`나 선택 항목(`result:` 등)은 비워둬도 돼요. 비어 있으면 영어가 대신 보이거나 그 줄이 생략돼요.
 
+## 연락 폼 (Formspree)
+
+Contact 탭(`/contact/`, `/ko/contact/`)의 폼은 [Formspree](https://formspree.io)로 메시지를 보내요.
+
+- 메시지는 **Formspree 계정의 이메일**로 오고, Formspree 대시보드에도 30일 동안 남아요. 메일 제목은 항상 `New message from diudiuus.github.io`라서 받은편지함에서 찾기 쉬워요. 받은 메일에서 바로 답장하면 보낸 사람에게 가요.
+- 무료 플랜은 한 달 50건이에요. 한도의 50%·75%·90%에 닿으면 Formspree가 알림 메일을 보내요.
+- 보이지 않는 함정 칸(`_gotcha`)이 자동 스팸을 걸러요.
+- 다른 폼으로 바꾸려면 `src/lib/contact.ts`의 `FORMSPREE_ENDPOINT`만 고치면 돼요.
+
 ## 로컬에서 보기 · 검사하기
 
 ```bash

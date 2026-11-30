@@ -271,6 +271,50 @@ h1.page-title {
   .values li { padding-left: 0; border-left: 0; }
 }
 
+/* ---------- Contact: other ways beside a rose-shadow card (spec 2026-11-30, option B) ---------- */
+.contact-cols { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 6px 32px; margin-top: 28px; align-items: start; }
+.contact-cols .label { margin-top: 0; }
+.other-ways p { font-size: 13.5px; color: var(--fg-2); }
+.other-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.contact-card { background: #fffdf9; border: 1px solid var(--fg); border-radius: 4px; padding: 22px 24px; box-shadow: 8px 8px 0 var(--rose); }
+.contact-card .label { border-bottom: 0; padding-bottom: 0; }
+.contact-form { display: grid; gap: 12px; margin-top: 14px; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--fg-2); margin-bottom: 5px; }
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--chip-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+.field input { height: 38px; }
+.field textarea { resize: vertical; min-height: 104px; }
+.field input::placeholder,
+.field textarea::placeholder { color: var(--muted); opacity: 1; }
+.form-send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.form-send .btn { font-size: 13px; padding: 7px 22px; cursor: pointer; font-family: inherit; }
+.form-send .btn:disabled { opacity: 0.7; cursor: default; }
+.form-note { font-size: 12px; color: var(--muted); }
+.form-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13.5px; color: var(--fg-2); }
+.form-failed p { margin: 0; }
+.form-status { margin: 0; font-size: 13.5px; color: var(--fg-2); }
+.form-status strong { font-family: var(--font-display); font-weight: 450; font-size: 19px; color: var(--fg); }
+.form-status:not(:empty) { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--fg); }
+/* the honeypot: off-screen rather than display:none, so form-filling bots still see it */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 767px) {
+  .contact-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* the shadow sits inside the page column, so narrow phones never scroll sideways */
+  .contact-card { padding: 18px; margin-right: 6px; box-shadow: 6px 6px 0 var(--rose); }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 767px) {
   h1.page-title { font-size: 28px; margin-top: 24px; }

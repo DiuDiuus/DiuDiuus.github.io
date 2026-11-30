@@ -470,11 +470,12 @@ describe('pages', () => {
       ['ko/research/index.html', 'Research'],
       ['ko/experience/index.html', 'Experience & Education'],
       ['ko/beyond/index.html', 'Life & Values'],
+      ['ko/contact/index.html', 'Contact'],
     ];
     for (const [path, h1] of tabs) {
       const page = decode(read(path));
       if (h1) expect(page, path).toContain(`<h1 class="page-title">${h1}</h1>`);
-      for (const label of ['About', 'Projects', 'Research', 'Experience', 'Life & Values']) {
+      for (const label of ['About', 'Projects', 'Research', 'Experience', 'Life & Values', 'Contact']) {
         expect(page, `${path} menu: ${label}`).toMatch(new RegExp(`href="/ko/[a-z/]*"[^>]*>\\s*${label}\\s*(<span class="nav-indicator"[^>]*></span>\\s*)?</a>`));
       }
     }
@@ -514,6 +515,88 @@ describe('pages', () => {
         expect(html, `${f}: ${banned}`).not.toContain(banned);
       }
     }
+  });
+});
+
+describe('Contact', () => {
+  const pages = [
+    ['contact/index.html', 'en'],
+    ['ko/contact/index.html', 'ko'],
+  ] as const;
+  /** The built code of the contact script: a bundled chunk or a module inlined in the page. */
+  const contactJs = () => {
+    const inline = [...read('contact/index.html').matchAll(/<script type="module"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const chunks = walk(dist)
+      .filter((f) => f.endsWith('.js'))
+      .map((f) => readFileSync(f, 'utf8'));
+    return [...inline, ...chunks].filter((s) => s.includes('{email}')).join('\n');
+  };
+
+  it('builds Contact in both languages with the English title', () => {
+    for (const [p] of pages) expect(read(p), p).toContain('<h1 class="page-title">Contact</h1>');
+    expect(decode(read('ko/contact/index.html'))).toContain('채용, 협업, 질문 모두 좋아요. 메시지는 제 메일로 바로 와요.');
+    expect(decode(read('contact/index.html'))).toContain(
+      'Roles, collaborations, or questions — your message comes straight to my inbox.',
+    );
+  });
+
+  it('puts Contact last in every menu and marks it current on its page', () => {
+    expect(read('index.html')).toMatch(/href="\/contact\/"[^>]*>\s*Contact/);
+    expect(read('ko/projects/index.html')).toMatch(/href="\/ko\/contact\/"[^>]*>\s*Contact/);
+    expect(read('index.html')).toMatch(/Life &amp; Values[\s\S]*href="\/contact\/"/);
+    expect(read('contact/index.html')).toMatch(
+      /href="\/contact\/" aria-current="page"[^>]*>\s*Contact\s*<span class="nav-indicator"/,
+    );
+  });
+
+  it('posts to Formspree without JS', () => {
+    for (const [p] of pages) {
+      expect(read(p), p).toMatch(/<form[^>]*action="https:\/\/formspree\.io\/f\/xeagbqrp"[^>]*method="POST"/);
+    }
+  });
+
+  it('has three required, labelled fields, a subject and an off-screen honeypot', () => {
+    for (const [p] of pages) {
+      const h = read(p);
+      for (const id of ['cf-name', 'cf-email', 'cf-message']) {
+        expect(h, `${p} ${id}`).toContain(`for="${id}"`);
+        expect(h, `${p} ${id}`).toMatch(new RegExp(`<(input|textarea)[^>]*id="${id}"[^>]*required`));
+      }
+      expect(h, p).toMatch(/<input[^>]*type="email"[^>]*name="email"/);
+      expect(h, p).toContain('name="_subject" value="New message from diudiuus.github.io"');
+      expect(h, p).toMatch(/class="hp"[^>]*aria-hidden="true"/);
+      expect(h, p).toMatch(/<input[^>]*name="_gotcha"[^>]*tabindex="-1"/);
+      expect(h, p).toMatch(/role="status"/);
+    }
+    expect(allCss()).toMatch(/\.hp\{[^}]*position:absolute/);
+  });
+
+  it('carries the sent and failed copy', () => {
+    const en = decode(read('contact/index.html'));
+    const ko = decode(read('ko/contact/index.html'));
+    expect(en).toContain("I'll reply to {email}.");
+    expect(en).toContain('Sent — thank you.');
+    expect(en).toContain("Couldn't send just now. Please try again, or email me instead.");
+    expect(ko).toContain('{email}로 답장할게요.');
+    expect(ko).toContain('지금은 보내지 못했어요. 다시 시도하거나 메일로 보내 주세요.');
+  });
+
+  it('enhances safely: text only, one send at a time, keeps text on failure', () => {
+    const js = contactJs();
+    expect(js).not.toBe('');
+    expect(js).not.toMatch(/innerHTML|insertAdjacentHTML/);
+    expect(js).toContain('disabled');
+    expect(js).not.toMatch(/\.reset\(\)/);
+  });
+
+  it('draws the rose-shadow card, single column and smaller shadow on phones', () => {
+    const css = allCss();
+    expect(css).toMatch(/\.contact-card\{[^}]*box-shadow:8px 8px 0 var\(--rose\)/);
+    expect(css).toMatch(/\.contact-card\{[^}]*border:1px solid var\(--fg\)/);
+    const phone = phoneCss(css);
+    expect(phone).toMatch(/\.contact-cols\{[^}]*grid-template-columns:(1fr|minmax\(0,\s?1fr\))/);
+    expect(phone).toMatch(/\.contact-card\{[^}]*box-shadow:6px 6px 0/);
+    expect(phone).toMatch(/\.contact-card\{[^}]*margin-right:(6|[7-9]|\d\d)px/);
   });
 });
 

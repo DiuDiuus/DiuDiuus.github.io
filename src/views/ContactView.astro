@@ -1,0 +1,32 @@
+---
+import { getEntry } from 'astro:content';
+import ContactForm from '../components/ContactForm.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/utils';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { encodeEmail } from '../lib/email';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const profile = (await getEntry('profile', 'main'))!.data;
+const emailCode = encodeEmail(profile.email);
+---
+
+<SiteLayout lang={lang} tab="contact" title={t(lang, 'nav.contact')}>
+  <h1 class="page-title">{t(lang, 'nav.contact')}</h1>
+  <p class="page-sub">{t(lang, 'contactSub')}</p>
+  <div class="contact-cols">
+    <section class="other-ways">
+      <div class="label"><span>{t(lang, 'otherWays')}</span></div>
+      <p>{t(lang, 'otherWaysNote')}</p>
+      <div class="other-links">
+        <EmailLink code={emailCode} lang={lang} />
+        <a class="btn" href="/cv/Jiwoo_Kim_CV.pdf" target="_blank" rel="noopener">CV ↓</a>
+      </div>
+    </section>
+    <ContactForm lang={lang} emailCode={emailCode} />
+  </div>
+</SiteLayout>

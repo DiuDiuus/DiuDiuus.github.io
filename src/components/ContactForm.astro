@@ -1,0 +1,89 @@
+---
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/utils';
+import { CONTACT_SUBJECT, FORMSPREE_ENDPOINT } from '../lib/contact';
+import EmailLink from './EmailLink.astro';
+
+interface Props {
+  lang: Lang;
+  emailCode: string;
+}
+const { lang, emailCode } = Astro.props;
+---
+
+<div class="contact-card">
+  <div class="label"><span>{t(lang, 'sendMessage')}</span></div>
+  <form
+    class="contact-form"
+    action={FORMSPREE_ENDPOINT}
+    method="POST"
+    data-send={t(lang, 'send')}
+    data-sending={t(lang, 'sending')}
+    data-sent={t(lang, 'sentTitle')}
+    data-reply={t(lang, 'sentReply')}
+  >
+    <div class="field-row">
+      <div class="field">
+        <label for="cf-name">{t(lang, 'formName')}</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" placeholder={t(lang, 'phName')} required />
+      </div>
+      <div class="field">
+        <label for="cf-email">{t(lang, 'formEmail')}</label>
+        <input id="cf-email" type="email" name="email" autocomplete="email" placeholder={t(lang, 'phEmail')} required />
+      </div>
+    </div>
+    <div class="field">
+      <label for="cf-message">{t(lang, 'formMessage')}</label>
+      <textarea id="cf-message" name="message" rows="6" autocomplete="off" placeholder={t(lang, 'phMessage')} required
+      ></textarea>
+    </div>
+    <input type="hidden" name="_subject" value={CONTACT_SUBJECT} />
+    <label class="hp" aria-hidden="true">Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+    <div class="form-send">
+      <button class="btn btn-cv" type="submit">{t(lang, 'send')}</button>
+      <span class="form-note">{t(lang, 'onlyForReply')}</span>
+    </div>
+    <div class="form-failed" hidden>
+      <p>{t(lang, 'sendFailed')}</p>
+      <EmailLink code={emailCode} lang={lang} />
+    </div>
+  </form>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  import { sendContact } from '../lib/contact';
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.contact-form')) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const failed = form.querySelector<HTMLElement>('.form-failed')!;
+    const status = form.parentElement!.querySelector<HTMLElement>('.form-status')!;
+    const copy = form.dataset;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return; // one message per click, even with Enter held down
+      button.disabled = true;
+      button.textContent = copy.sending ?? '';
+      failed.hidden = true;
+
+      const data = new FormData(form);
+      const result = await sendContact(form.action, data);
+
+      if (result === 'sent') {
+        // textContent only: the visitor's own text is never read as HTML
+        const title = document.createElement('strong');
+        title.textContent = copy.sent ?? '';
+        const reply = document.createElement('span');
+        reply.textContent = (copy.reply ?? '').replace('{email}', String(data.get('email') ?? ''));
+        status.replaceChildren(title, ' ', reply);
+        form.hidden = true;
+        return;
+      }
+      // failed: keep everything the visitor typed, offer email instead
+      failed.hidden = false;
+      button.disabled = false;
+      button.textContent = copy.send ?? '';
+    });
+  }
+</script>
