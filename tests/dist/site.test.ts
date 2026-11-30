@@ -757,7 +757,7 @@ describe('papers and roles behind the story graph', () => {
   };
   it('lists TRACE with its workshop, year and authors', () => {
     const c = decode(card(read('research/index.html'), 'Transaction-Aware Graph Aggregation for Explainable Ranking of Illicit Bitcoin Addresses'));
-    expect(c).toMatch(/IEEE BigData 2026, GTA³ Workshop\s*·\s*2026/);
+    expect(c).toMatch(/IEEE International Conference on Big Data, The 10th Workshop on Graph Techniques for Adversarial Activity Analytics \(GTA³ 2026\)\s*·\s*2026/);
     expect(c).toContain('Kim, J., &amp; Im, J.'.replace('&amp;', '&'));
   });
   it('lists the curtailment paper with its year only', () => {

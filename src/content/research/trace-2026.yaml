@@ -1,7 +1,7 @@
 kind: paper
 year: 2026
 authors: "Kim, J., & Im, J."
-venue: "IEEE BigData 2026, GTA³ Workshop"
+venue: "IEEE International Conference on Big Data, The 10th Workshop on Graph Techniques for Adversarial Activity Analytics (GTA³ 2026)"
 links: []
 en:
   title: Transaction-Aware Graph Aggregation for Explainable Ranking of Illicit Bitcoin Addresses
