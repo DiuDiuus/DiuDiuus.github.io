@@ -731,6 +731,12 @@ describe('Contact', () => {
   });
 });
 
+describe('header logo', () => {
+  it('sets the Jiwoo Kim logo larger than the menu, at 21px', () => {
+    expect(allCss()).toMatch(/\.logo\{[^}]*font-size:21px/);
+  });
+});
+
 describe('Research rows', () => {
   it('gives paper titles the wide column and authors a narrow one', () => {
     for (const page of ['research/index.html', 'ko/research/index.html']) {
