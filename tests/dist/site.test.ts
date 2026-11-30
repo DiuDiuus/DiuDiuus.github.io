@@ -589,6 +589,23 @@ describe('Contact', () => {
     expect(js).not.toMatch(/\.reset\(\)/);
   });
 
+  it('wraps a long reply address instead of widening the page', () => {
+    expect(allCss()).toMatch(/\.form-status\{[^}]*overflow-wrap:anywhere/);
+  });
+
+  it('announces a failure and keeps keyboard focus on the form', () => {
+    for (const [p] of pages) {
+      const h = read(p);
+      expect(h, p).toMatch(/class="form-failed"[^>]*role="alert"|role="alert"[^>]*class="form-failed"/);
+      expect(h, p).toMatch(/class="form-status"[^>]*tabindex="-1"/);
+    }
+    expect(contactJs().split('.focus()').length - 1).toBeGreaterThanOrEqual(2);
+  });
+
+  it('never lets Firefox restore a disabled Send button after reload', () => {
+    for (const [p] of pages) expect(read(p), p).toMatch(/<button[^>]*autocomplete="off"[^>]*>|<button[^>]*type="submit"[^>]*autocomplete="off"/);
+  });
+
   it('draws the rose-shadow card, single column and smaller shadow on phones', () => {
     const css = allCss();
     expect(css).toMatch(/\.contact-card\{[^}]*box-shadow:8px 8px 0 var\(--rose\)/);

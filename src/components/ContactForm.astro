@@ -40,15 +40,16 @@ const { lang, emailCode } = Astro.props;
     <input type="hidden" name="_subject" value={CONTACT_SUBJECT} />
     <label class="hp" aria-hidden="true">Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
     <div class="form-send">
-      <button class="btn btn-cv" type="submit">{t(lang, 'send')}</button>
+      <!-- autocomplete="off": Firefox would otherwise restore a script-set `disabled` after a reload -->
+      <button class="btn btn-cv" type="submit" autocomplete="off">{t(lang, 'send')}</button>
       <span class="form-note">{t(lang, 'onlyForReply')}</span>
     </div>
-    <div class="form-failed" hidden>
+    <div class="form-failed" role="alert" hidden>
       <p>{t(lang, 'sendFailed')}</p>
       <EmailLink code={emailCode} lang={lang} />
     </div>
   </form>
-  <p class="form-status" role="status" aria-live="polite"></p>
+  <p class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
 </div>
 
 <script>
@@ -78,12 +79,14 @@ const { lang, emailCode } = Astro.props;
         reply.textContent = (copy.reply ?? '').replace('{email}', String(data.get('email') ?? ''));
         status.replaceChildren(title, ' ', reply);
         form.hidden = true;
+        status.focus(); // the form (and the focused button) just disappeared
         return;
       }
       // failed: keep everything the visitor typed, offer email instead
       failed.hidden = false;
       button.disabled = false;
       button.textContent = copy.send ?? '';
+      button.focus(); // disabling it dropped keyboard focus to the page
     });
   }
 </script>
