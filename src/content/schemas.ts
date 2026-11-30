@@ -23,7 +23,6 @@ const localized = z.object({ en: required, ko: optional });
 
 export const projectSchema = z.object({
   order: z.number().int(),
-  featured: z.boolean().optional(),
   org: required,
   start: yearMonth,
   end: z.preprocess(blankToUndefined, yearMonth.optional()),

@@ -1,0 +1,131 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { t } from '../i18n/ui';
+import { tabPath, type Lang } from '../i18n/utils';
+import { DOT, NARROW, SUB_GAP, WIDE, layoutGraph, type LayoutPreset, type Placed } from '../lib/graph/layout';
+import { ME, validateGraph, type GraphData, type Loc } from '../lib/graph/validate';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const g = (await getEntry('graph', 'main'))!.data as GraphData;
+const problems = validateGraph(g, {
+  projects: (await getCollection('projects')).map((e) => e.id),
+  research: (await getCollection('research')).map((e) => e.id),
+});
+if (problems.length) throw new Error(`src/content/graph.yaml has problems:\n- ${problems.join('\n- ')}`);
+
+const loc = (v?: Loc) => (v ? (lang === 'ko' ? v.ko || v.en : v.en) : '');
+const byId = new Map(g.nodes.map((n) => [n.id, n]));
+const label = (id: string) => (id === ME ? 'Jiwoo Kim' : byId.get(id)!.label);
+// keyboard order: me, then each node where a story first meets it, then any node no story visits
+const order = [...new Set([ME, ...g.stories.flatMap((s) => s.path), ...g.nodes.map((n) => n.id)])];
+
+const pictures: { cls: 'wide' | 'narrow'; p: LayoutPreset; placed: Map<string, Placed> }[] = [
+  { cls: 'wide', p: WIDE, placed: new Map(layoutGraph(g, WIDE).map((n) => [n.id, n])) },
+  { cls: 'narrow', p: NARROW, placed: new Map(layoutGraph(g, NARROW).map((n) => [n.id, n])) },
+];
+const aria = (id: string) => (id === ME ? 'Jiwoo Kim' : `${label(id)}: ${loc(byId.get(id)!.desc)}`);
+const why = (a: string, b: string) => loc(g.links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a))!.why);
+
+const data = {
+  ui: {
+    connectedTo: t(lang, 'connectedTo'),
+    viewProject: t(lang, 'viewProject'),
+    viewPaper: t(lang, 'viewPaper'),
+    storyOf: t(lang, 'storyOf'),
+  },
+  nodes: order.map((id) => {
+    if (id === ME) return { id, type: 'me', label: 'Jiwoo Kim' };
+    const n = byId.get(id)!;
+    return {
+      id,
+      type: n.type,
+      label: n.label,
+      sub: loc(n.sub) || undefined,
+      desc: loc(n.desc),
+      href: n.link ? `${tabPath(n.link.collection, lang)}#${n.link.id}` : undefined,
+      kind: n.link?.collection,
+    };
+  }),
+  links: g.links.map((l) => ({ a: l.from, b: l.to, why: loc(l.why) })),
+  stories: g.stories.map((s) => ({ name: loc(s.name), path: s.path })),
+  wide: { width: WIDE.width, height: WIDE.height, rx: WIDE.rx, ry: WIDE.ry },
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<section class="story-graph">
+  <div class="label">
+    <span>{t(lang, 'howItConnects')}</span>
+    <a href={tabPath('projects', lang)}>{t(lang, 'allProjects')}</a>
+  </div>
+  {
+    pictures.map(({ cls, p, placed }) => (
+      <svg class={`sg-svg sg-${cls}`} viewBox={`0 0 ${p.width} ${p.height}`} role="group" aria-label={t(lang, 'graphLabel')}>
+        <g class="sg-links">
+          {g.links.map((l) => {
+            const a = placed.get(l.from)!;
+            const b = placed.get(l.to)!;
+            return <line class="sg-link" data-a={l.from} data-b={l.to} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+          })}
+        </g>
+        <g class="sg-nodes">
+          {order.map((id) => {
+            const n = placed.get(id)!;
+            const node = byId.get(id);
+            return (
+              <g class={`sg-node sg-${n.type}`} data-id={id} transform={`translate(${n.x},${n.y})`} tabindex="0" role="button" aria-label={aria(id)}>
+                <circle class="sg-dot" r={DOT[n.type]} />
+                {n.type === 'me' && (
+                  <>
+                    <text class="sg-me-k" text-anchor="middle" y="-2">Jiwoo</text>
+                    <text class="sg-me-k sg-rose" text-anchor="middle" y="16">Kim</text>
+                  </>
+                )}
+                {n.showLabel && <text class="sg-k" text-anchor={n.anchor} x={n.dx} y={n.ky}>{label(id)}</text>}
+                {n.showLabel && node?.sub && <text class="sg-sub" text-anchor={n.anchor} x={n.dx} y={n.ky + SUB_GAP}>{loc(node.sub)}</text>}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    ))
+  }
+  <div class="sg-below">
+    <div class="sg-chips">
+      <span class="sg-cap">{t(lang, 'followStory')}</span>
+      {g.stories.map((s, i) => <button type="button" class="sg-chip" data-story={i}>{loc(s.name)}</button>)}
+    </div>
+    <div class="sg-legend" aria-hidden="true">
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="sg-key-theme" /></svg>{t(lang, 'legendKeyword')}</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" class="sg-key-work" /></svg>{t(lang, 'legendWork')}</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="sg-key-interest" /></svg>{t(lang, 'legendInterest')}</span>
+    </div>
+    <div class="sg-info" aria-live="polite">
+      <p class="sg-thread"><b>{t(lang, 'threadLabel')}</b> {loc(g.thread)}</p>
+      <p class="sg-hint">{t(lang, 'graphHint')}</p>
+    </div>
+    <ol class="sg-stories">
+      {
+        g.stories.map((s) => (
+          <li class="sg-story">
+            <b>{loc(s.name)}</b>
+            {': '}
+            {label(s.path[0])}
+            {s.path.slice(1).map((id, k) => ` → ${label(id)} (${why(s.path[k], id)})`)}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <script type="application/json" id="sg-data" set:html={json} />
+</section>
+
+<script>
+  import { initStoryGraph } from '../scripts/story-graph';
+
+  initStoryGraph();
+</script>

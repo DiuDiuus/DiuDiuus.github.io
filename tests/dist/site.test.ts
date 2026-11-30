@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { inflateSync } from 'node:zlib';
+import { gzipSync, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { KOREAN_MOBILE, pdfShownText, stripUnicodeRanges } from '../helpers/phone';
@@ -114,7 +114,7 @@ describe('sidebar and layout', () => {
       const js = script![1];
       expect(js).toMatch(/['"]IntersectionObserver['"]\s*in\s*window/);
       expect(js).toMatch(/prefers-reduced-motion:\s*reduce/);
-      for (const target of ['.item', '.featured-row', '.values li', '.tastes', '.hobbies li', '.section-title', 'main .label', 'main .chips', 'main .facts']) {
+      for (const target of ['.item', '.story-graph', '.values li', '.tastes', '.hobbies li', '.section-title', 'main .label', 'main .chips', 'main .facts']) {
         expect(js, target).toContain(target);
       }
       // staggered like the mockup (70ms steps, capped) and each element revealed once
@@ -301,13 +301,99 @@ describe('About', () => {
     expect(phone, 'phone .facts must come after the base rule').toBeGreaterThan(base);
   });
 
-  it('lists three featured projects that link into the Projects page', () => {
+  it('replaces the featured list with the story graph and an All projects link', () => {
     for (const [page, base] of [['index.html', '/projects/'], ['ko/index.html', '/ko/projects/']] as const) {
       const html = read(page);
-      expect(count(html, 'class="featured-row"'), page).toBe(3);
-      expect(html, page).toContain(`href="${base}#synthetic-data-generation"`);
+      expect(count(html, 'featured-row'), page).toBe(0);
+      expect(count(html, 'class="story-graph"'), page).toBe(1);
+      const head = html.slice(html.indexOf('class="story-graph"'), html.indexOf('<svg', html.indexOf('class="story-graph"')));
+      expect(decode(head), page).toContain('How it connects');
+      expect(decode(head), page).toMatch(new RegExp(`href="${base}"[^>]*>[^<]*→`));
       expect(count(html, '<article class="item"'), page).toBe(0);
     }
+  });
+});
+
+describe('About story graph', () => {
+  const pages = ['index.html', 'ko/index.html'];
+  const svgs = (html: string) => html.match(/<svg class="sg-svg[^"]*"[\s\S]*?<\/svg>/g) ?? [];
+  const graphData = () => parse(readFileSync(join(contentDir, 'graph.yaml'), 'utf8')).main;
+
+  it('draws a wide and a narrow picture, each with every dot and line, without scripts', () => {
+    for (const page of pages) {
+      const pics = svgs(read(page));
+      expect(pics.map((s) => s.match(/sg-(wide|narrow)/)![1]), page).toEqual(['wide', 'narrow']);
+      for (const svg of pics) {
+        expect(count(svg, '<g class="sg-node '), page).toBe(19);
+        expect(count(svg, '<line class="sg-link"'), page).toBe(28);
+      }
+    }
+  });
+
+  it('makes every dot a labelled, focusable button in story order', () => {
+    const g = graphData();
+    const order = [...new Set(['me', ...g.stories.flatMap((s: { path: string[] }) => s.path), ...g.nodes.map((n: { id: string }) => n.id)])];
+    for (const page of pages) {
+      const wide = svgs(read(page))[0];
+      const nodes = [...wide.matchAll(/<g class="sg-node [^"]*"([^>]*)>/g)].map((m) => m[1]);
+      expect(nodes.map((a) => a.match(/data-id="([^"]+)"/)![1]), page).toEqual(order);
+      for (const attrs of nodes) {
+        expect(attrs, page).toContain('tabindex="0"');
+        expect(attrs, page).toContain('role="button"');
+        expect(attrs, page).toMatch(/aria-label="[^"]+"/);
+      }
+      expect(decode(wide), page).toMatch(/data-id="gad"[^>]*aria-label="Graph anomaly detection: /);
+    }
+  });
+
+  it('keeps the Ph.D. paper anonymous', () => {
+    const wide = decode(svgs(read('index.html'))[0]);
+    const attrib = wide.slice(wide.indexOf('data-id="attrib"'), wide.indexOf('</g>', wide.indexOf('data-id="attrib"')));
+    expect(attrib).toMatch(/<text class="sg-sub"[^>]*>Ph\.D\. research<\/text>/);
+  });
+
+  it('shows the thread and the hint, and all four stories as text without scripts', () => {
+    const g = graphData();
+    for (const [page, lang] of [['index.html', 'en'], ['ko/index.html', 'ko']] as const) {
+      const html = decode(read(page));
+      expect(html, page).toContain(g.thread[lang]);
+      const list = html.slice(html.indexOf('<ol class="sg-stories"'), html.indexOf('</ol>', html.indexOf('<ol class="sg-stories"')));
+      expect(count(list, '<li class="sg-story"'), page).toBe(4);
+      for (const l of g.links.filter((l: { from: string }) => l.from !== 'me').slice(0, 3)) expect(html, page).toContain(l.why[lang]);
+    }
+  });
+
+  it('puts Skills and Languages below the graph', () => {
+    for (const page of pages) {
+      const html = read(page);
+      const graphAt = html.indexOf('class="story-graph"');
+      const below = html.indexOf('class="about-below"');
+      expect(graphAt, page).toBeGreaterThan(-1);
+      expect(below, page).toBeGreaterThan(graphAt);
+      expect(html.indexOf('class="chips"'), page).toBeGreaterThan(below);
+    }
+  });
+
+  it('swaps to the narrow picture below 1024px and stills it for reduced motion', () => {
+    const css = allCss();
+    expect(css).toMatch(/\.sg-narrow\{[^}]*display:none/);
+    const narrowBlock = css.match(/@media \((?:max-width:1023px|width<=1023px)\)\{([\s\S]*?)\}\}/);
+    expect(narrowBlock, 'a ≤1023px block').not.toBeNull();
+    expect(narrowBlock![1]).toMatch(/\.sg-wide\{[^}]*display:none/);
+    expect(narrowBlock![1]).toMatch(/\.sg-narrow\{[^}]*display:block/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.sg-(link|node)[^{]*\{[^}]*transition:none/);
+  });
+
+  it('ships a small graph script that drags only on wide screens with a mouse and writes text safely', () => {
+    const chunks = walk(dist).filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8'));
+    const inline = [...read('index.html').matchAll(/<script type="module"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const js = [...chunks, ...inline].find((s) => s.includes('sg-data'));
+    expect(js, 'graph script').toBeTruthy();
+    expect(gzipSync(js!).length).toBeLessThan(40 * 1024);
+    expect(js).toContain('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)');
+    // the bundled d3-selection carries an unused .html() helper, so the rule is checked on our own source
+    const source = readFileSync(join(__dirname, '../../src/scripts/story-graph.ts'), 'utf8');
+    expect(source).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|\.html\(/);
   });
 });
 
@@ -422,7 +508,7 @@ describe('pages', () => {
 
   it('shows every item fully expanded, with no toggles', () => {
     expect(count(read('projects/index.html'), '<article class="item"')).toBe(5);
-    expect(count(read('index.html'), '<article class="item"')).toBe(0); // About lists compact featured rows instead
+    expect(count(read('index.html'), '<article class="item"')).toBe(0); // About shows the story graph instead
     expect(count(read('experience/index.html'), '<article class="item"')).toBe(4);
     expect(decode(read('projects/index.html'))).toContain('Sensitive tabular and time-series data could not be shared freely');
     for (const f of walk(dist).filter((f) => f.endsWith('.html'))) {

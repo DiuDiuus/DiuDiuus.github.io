@@ -123,9 +123,8 @@ describe('CV-derived content', () => {
   });
 
   const projects = load('projects').map(({ raw }) => projectSchema.parse(parse(raw)));
-  it('has five projects, three of them featured', () => {
+  it('has five projects', () => {
     expect(projects).toHaveLength(5);
-    expect(projects.filter((p) => p.featured)).toHaveLength(3);
   });
   it('contains no placeholder or outdated copy', () => {
     const all = ['projects', 'research', 'experience']

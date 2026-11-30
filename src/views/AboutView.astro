@@ -1,17 +1,15 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
-import FeaturedRow from '../components/FeaturedRow.astro';
+import { getEntry } from 'astro:content';
+import StoryGraph from '../components/StoryGraph.astro';
 import { t } from '../i18n/ui';
-import { pick, tabPath, type Lang } from '../i18n/utils';
+import { pick, type Lang } from '../i18n/utils';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { featured } from '../lib/sort';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const profile = (await getEntry('profile', 'main'))!.data;
-const projects = featured(await getCollection('projects'));
 ---
 
 <SiteLayout lang={lang} tab="about" title={t(lang, 'nav.about')}>
@@ -31,17 +29,13 @@ const projects = featured(await getCollection('projects'));
     <span><b>{t(lang, 'next')}</b>{pick(profile.next, lang)}</span>
     <span><b>{t(lang, 'basedIn')}</b>{pick(profile.basedIn, lang)}</span>
   </div>
-  <div class="about-cols">
-    <section>
-      <div class="label">
-        <span>{t(lang, 'featured')}</span>
-        <a href={tabPath('projects', lang)}>{t(lang, 'seeAll')}</a>
-      </div>
-      {projects.map((entry) => <FeaturedRow entry={entry} lang={lang} />)}
-    </section>
+  <StoryGraph lang={lang} />
+  <div class="about-below">
     <section>
       <div class="label"><span>{t(lang, 'skills')}</span></div>
       <div class="chips">{profile.skills.map((s) => <span class="chip">{s}</span>)}</div>
+    </section>
+    <section>
       <div class="label"><span>{t(lang, 'languages')}</span></div>
       <p class="langs">{pick(profile.languages, lang)}</p>
     </section>

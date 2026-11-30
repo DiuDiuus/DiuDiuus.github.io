@@ -27,7 +27,6 @@
 ```yaml
 # src/content/projects/my-new-project.yaml
 order: 6               # 목록 순서 (작을수록 위)
-featured: false        # true면 첫 화면(About)에도 나와요 (3개 권장)
 org: Yonsei University
 start: "2025-03"       # 따옴표 안에 "YYYY-MM"
 end: "2025-12"         # 진행 중이면 이 줄을 지우세요
@@ -76,6 +75,16 @@ Contact 탭(`/contact/`, `/ko/contact/`)의 폼은 [Formspree](https://formspree
 - 무료 플랜은 한 달 50건이에요. 한도의 50%·75%·90%에 닿으면 Formspree가 알림 메일을 보내요.
 - 보이지 않는 함정 칸(`_gotcha`)이 자동 스팸을 걸러요.
 - 다른 폼으로 바꾸려면 `src/lib/contact.ts`의 `FORMSPREE_ENDPOINT`만 고치면 돼요.
+
+## 이야기 그래프 고치기
+
+About의 "How it connects" 그래프는 `src/content/graph.yaml` 한 파일에서 나와요.
+
+- `nodes`는 점이에요. `type`은 `theme`(연구 키워드), `work`(일·논문), `interest`(관심사) 중 하나예요. `label`은 두 언어 모두 영어로 쓰고, `sub`(작은 회색 글씨)와 `desc`(설명 한 문장)는 `en`/`ko`로 써요. 가운데 점(`me`)은 적지 않아요.
+- `seed`는 점이 처음 놓이는 각도예요(0 = 오른쪽, 시계 방향). 같은 이야기의 점끼리 비슷한 각도로 두면 가까이 모여요.
+- `link`를 달면 설명 칸에 "프로젝트 보기 →" 또는 "논문 보기 →"가 생겨요(`projects`나 `research`의 파일 이름).
+- `links`는 선이고, `why`에 왜 이어지는지를 짧게 써요. `stories`는 아래 이야기 버튼이에요.
+- 없는 점을 잇거나, 없는 프로젝트·논문을 가리키거나, 이야기의 이웃한 두 점 사이에 선이 없으면 **빌드가 실패**하고 무엇이 틀렸는지 알려 줘요. 이름표가 서로 겹쳐도 `npm test`가 실패해요. 그럴 땐 그 점의 `seed`를 조금 바꿔 보세요.
 
 ## 로컬에서 보기 · 검사하기
 

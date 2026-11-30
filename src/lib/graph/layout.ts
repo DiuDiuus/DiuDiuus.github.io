@@ -25,9 +25,9 @@ export const WIDE: LayoutPreset = {
 
 export const NARROW: LayoutPreset = {
   width: 400,
-  height: 660,
+  height: 680,
   rx: { theme: 104, work: 172 },
-  ry: { theme: 200, work: 290 },
+  ry: { theme: 220, work: 300 },
   workLabels: false,
   labelMode: 'center',
 };
@@ -59,6 +59,20 @@ const ring = (p: LayoutPreset, t: NodeType) => (t === 'work' ? 'work' : 'theme')
 function lcg(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+/** Where a dot's label goes: on the far side of the dot, or centred above/below it near the middle. */
+export function placeLabel(
+  x: number,
+  y: number,
+  cx: number,
+  cy: number,
+  hasSub: boolean,
+  mode: LayoutPreset['labelMode'],
+): Pick<Placed, 'anchor' | 'dx' | 'ky'> {
+  const side = mode === 'center' || Math.abs(x - cx) <= 40 ? 'mid' : x < cx ? 'left' : 'right';
+  if (side === 'mid') return { anchor: 'middle', dx: 0, ky: y < cy ? (hasSub ? -29 : -15) : 24 };
+  return { anchor: side === 'left' ? 'end' : 'start', dx: side === 'left' ? -13 : 13, ky: hasSub ? -1 : 5 };
 }
 
 /** Lay the graph out once, deterministically: me fixed in the centre, the rest pulled onto two ellipses. */
@@ -100,18 +114,7 @@ export function layoutGraph(g: GraphData, p: LayoutPreset): Placed[] {
     const y = round(Math.max(26, Math.min(p.height - 26, n.y!)));
     const showLabel = n.type !== 'me' && (n.type !== 'work' || p.workLabels);
     const hasSub = n.type === 'work' && !!g.nodes.find((m) => m.id === n.id)?.sub;
-    let anchor: Placed['anchor'] = 'middle';
-    let dx = 0;
-    let ky: number;
-    const side = p.labelMode === 'center' || Math.abs(x - cx) <= 40 ? 'mid' : x < cx ? 'left' : 'right';
-    if (side === 'mid') {
-      ky = y < cy ? (hasSub ? -29 : -15) : 24;
-    } else {
-      anchor = side === 'left' ? 'end' : 'start';
-      dx = side === 'left' ? -13 : 13;
-      ky = hasSub ? -1 : 5;
-    }
-    return { id: n.id, type: n.type, x, y, showLabel, anchor, dx, ky };
+    return { id: n.id, type: n.type, x, y, showLabel, ...placeLabel(x, y, cx, cy, hasSub, p.labelMode) };
   });
 }
 
@@ -132,8 +135,9 @@ export function labelBoxes(placed: Placed[], g: GraphData, p: LayoutPreset, lang
       const left = n.anchor === 'start' ? n.x + n.dx : n.anchor === 'end' ? n.x + n.dx - l.w : n.x - l.w / 2;
       box.x0 = Math.min(box.x0, left);
       box.x1 = Math.max(box.x1, left + l.w);
-      box.y0 = Math.min(box.y0, l.base - l.px * 0.82);
-      box.y1 = Math.max(box.y1, l.base + l.px * 0.25);
+      // DM Sans line box as browsers measure it: about 1em above the baseline and 0.3em below
+      box.y0 = Math.min(box.y0, l.base - l.px * 1.0);
+      box.y1 = Math.max(box.y1, l.base + l.px * 0.3);
     }
     return box;
   });

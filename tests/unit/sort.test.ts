@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { byOrder, byStartDesc, featured } from '../../src/lib/sort';
+import { byOrder, byStartDesc } from '../../src/lib/sort';
 import { pick } from '../../src/i18n/utils';
 
 it('sorts by start month, newest first', () => {
@@ -12,14 +12,6 @@ it('sorts by order ascending', () => {
   expect(byOrder(xs).map((x) => x.data.order)).toEqual([1, 2, 3]);
 });
 
-it('keeps only featured items, in order', () => {
-  const xs = [
-    { data: { order: 3, featured: true } },
-    { data: { order: 1 } },
-    { data: { order: 2, featured: true } },
-  ];
-  expect(featured(xs).map((x) => x.data.order)).toEqual([2, 3]);
-});
 
 it('picks a localized string with English fallback', () => {
   expect(pick({ en: 'Seoul', ko: '서울' }, 'ko')).toBe('서울');
