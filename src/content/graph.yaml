@@ -160,6 +160,7 @@ main:
       label: Bank risk ranking
       seed: 270
       sub: { en: Vietnam, ko: 베트남 }
+      link: { collection: projects, id: bank-risk-ranking }
       desc:
         en: Turning early-warning lessons into a bank-by-bank risk ranking.
         ko: 조기경보에서 배운 것을 은행별 위험 순위로 바꾸는 일.

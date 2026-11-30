@@ -1,0 +1,18 @@
+order: 5
+org: Yonsei University · Bank of Korea Knowledge Partnership Program
+start: "2025-07"
+end: "2025-09"
+tags: [NLP, Text mining, Central bank communication]
+links: []
+en:
+  title: Central Bank Communication Analysis (Sri Lanka)
+  summary: Text analysis of the Central Bank of Sri Lanka's monetary-policy communication, with hands-on Python training for its staff.
+  problem: The central bank wanted to know how clearly its monetary-policy communication reached the market.
+  approach: Measured the readability of press releases, the sentiment of releases and news (VADER and FinBERT), how closely news followed the releases, and their topics (LDA and BERTopic), then taught the same methods to central-bank staff in hands-on Python sessions.
+  result: Delivered a methods report and Python notebooks written for non-specialist staff.
+ko:
+  title: 중앙은행 커뮤니케이션 분석 (스리랑카)
+  summary: 스리랑카 중앙은행의 통화정책 커뮤니케이션을 텍스트로 분석하고, 직원 대상 Python 실습 교육까지 진행
+  problem: 중앙은행은 통화정책 발표가 시장에 얼마나 명확하게 전달되는지 알고 싶어 했습니다.
+  approach: 보도자료의 가독성, 보도자료와 뉴스의 감성(VADER·FinBERT), 뉴스가 보도자료를 얼마나 따라가는지(유사도), 토픽(LDA·BERTopic)을 분석하고, 같은 방법을 중앙은행 직원들에게 Python 실습으로 가르쳤습니다.
+  result: 비전문가 직원도 따라 할 수 있는 방법론 보고서와 Python 노트북을 전달했습니다.

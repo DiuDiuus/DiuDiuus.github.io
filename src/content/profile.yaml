@@ -27,8 +27,8 @@ main:
     en: Graph anomaly detection
     ko: 그래프 이상탐지
   currentResearch:
-    en: "My doctoral research focuses on graph anomaly detection."
-    ko: "박사과정에서는 그래프 이상탐지를 중심으로 연구하고 있습니다."
+    en: "My doctoral research is on graph anomaly detection. I ask whether a graph neural network's advantage comes from access to graph structure or the model itself, and build matched comparisons that separate the two so that methods are judged fairly."
+    ko: "박사과정에서는 그래프 이상탐지를 연구합니다. 그래프 신경망의 우위가 그래프 구조 정보에 접근했기 때문인지, 모델 자체 때문인지를 묻고, 두 요인을 나눠 비교하는 평가 틀을 만들어 방법들을 공정하게 비교합니다."
   languages:
     en: "Korean (Native), English (Professional)"
     ko: "한국어(모국어), 영어(업무 가능)"
@@ -45,6 +45,7 @@ main:
     - Risk Index Construction
   interests:
     - Graph Anomaly Detection
+    - Financial Crime & AML
     - Time-Series Analysis
     - Text Mining & NLP for Economic/Market Indicators
     - Financial Risk Monitoring

@@ -108,13 +108,15 @@ describe('research focus', () => {
 });
 
 describe('CV-derived content', () => {
-  it('uses the CV project names as titles', () => {
+  it('uses the CV project names (and the two later research projects) as titles', () => {
     const cvTitles = [
       'Synthetic Data Generation',
       'Data Integration',
       'Financial Early Warning System',
       'Semiconductor Market Risk Index',
       'Medical Research Recommendation',
+      'Bank Risk Ranking Service',
+      'Central Bank Communication Analysis',
     ];
     for (const { file, raw } of load('projects')) {
       const title: string = parse(raw).en.title;
@@ -123,8 +125,8 @@ describe('CV-derived content', () => {
   });
 
   const projects = load('projects').map(({ raw }) => projectSchema.parse(parse(raw)));
-  it('has five projects', () => {
-    expect(projects).toHaveLength(5);
+  it('has seven projects', () => {
+    expect(projects).toHaveLength(7);
   });
   it('contains no placeholder or outdated copy', () => {
     const all = ['projects', 'research', 'experience']
