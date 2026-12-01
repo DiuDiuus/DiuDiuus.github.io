@@ -324,9 +324,36 @@ describe('About story graph', () => {
       const pics = svgs(read(page));
       expect(pics.map((s) => s.match(/sg-(wide|narrow)/)![1]), page).toEqual(['wide', 'narrow']);
       for (const svg of pics) {
-        expect(count(svg, '<g class="sg-node '), page).toBe(19);
-        expect(count(svg, '<line class="sg-link"'), page).toBe(28);
+        expect(count(svg, '<g class="sg-node '), page).toBe(16);
+        expect(count(svg, '<line class="sg-link '), page).toBe(24);
       }
+    }
+  });
+
+  it('shows the three levels: two rings, a band per area, and three kinds of line', () => {
+    for (const page of pages) {
+      for (const svg of svgs(read(page))) {
+        expect(count(svg, '<ellipse class="sg-orbit"'), page).toBe(2);
+        expect(count(svg, '<polyline class="sg-band"'), page).toBe(5);
+        const kinds = ['sg-to-me', 'sg-to-area', 'sg-across'].map((k) => count(svg, `<line class="sg-link ${k}"`));
+        expect(kinds, page).toEqual([5, 10, 9]);
+        // rings and bands sit behind the lines, and the lines behind the dots
+        expect(svg.indexOf('sg-band'), page).toBeLessThan(svg.indexOf('sg-link'));
+        expect(svg.lastIndexOf('sg-link'), page).toBeLessThan(svg.indexOf('sg-node'));
+      }
+    }
+    const css = allCss();
+    expect(css).toMatch(/\.sg-across\{[^}]*stroke-dasharray/);
+    expect(css).toMatch(/\.sg-to-me\{[^}]*stroke-width:1\.7/);
+  });
+
+  it('keys areas, work and the dashed line across areas, with no interest key left', () => {
+    for (const [page, words] of [['index.html', ['area', 'work · paper', 'link across areas']], ['ko/index.html', ['영역', '일 · 논문', '영역을 넘나드는 연결']]] as const) {
+      const html = decode(read(page));
+      const legend = html.slice(html.indexOf('class="sg-legend"'), html.indexOf('</div>', html.indexOf('class="sg-legend"')));
+      expect(legend, page).not.toContain('sg-key-interest');
+      expect(legend, page).toContain('class="sg-key-across"');
+      for (const w of words) expect(legend, page).toContain(`</svg>${w}</span>`);
     }
   });
 

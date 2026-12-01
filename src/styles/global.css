@@ -149,18 +149,22 @@ h1.name {
 .story-graph .label { margin-top: 0; }
 .sg-svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
 .sg-narrow { display: none; }
-.sg-link { stroke: #c4bfb6; stroke-width: 1; transition: stroke 0.2s, opacity 0.2s; }
+.sg-link { transition: stroke 0.2s, opacity 0.2s; }
+/* three levels: me → area (dark), area → its own work (lighter), links across areas (dashed) */
+.sg-to-me { stroke: #5b6177; stroke-width: 1.7; }
+.sg-to-area { stroke: #a9a296; stroke-width: 1.1; }
+.sg-across { stroke: #c3bcb0; stroke-width: 1; stroke-dasharray: 3 4; }
+.sg-orbit { fill: none; stroke: #d3ccc0; stroke-width: 1; stroke-dasharray: 2 5; }
+.sg-band { fill: none; stroke: #ece6dc; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
 .sg-node { cursor: pointer; outline: none; transition: opacity 0.2s; }
 .sg-node text { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-.sg-k { font-family: 'DM Sans Variable', 'Pretendard Variable', sans-serif; font-size: 13.5px; font-weight: 500; fill: var(--fg); }
-.sg-theme .sg-k,
-.sg-interest .sg-k { font-size: 14.5px; font-weight: 600; }
-.sg-sub { font-family: 'DM Sans Variable', 'Pretendard Variable', sans-serif; font-size: 11.5px; fill: var(--muted); }
+.sg-k { font-family: 'DM Sans Variable', 'Pretendard Variable', sans-serif; font-size: 13px; font-weight: 500; fill: var(--fg-2); }
+.sg-theme .sg-k { font-size: 15px; font-weight: 600; fill: var(--fg); }
+.sg-sub { font-family: 'DM Sans Variable', 'Pretendard Variable', sans-serif; font-size: 11px; fill: var(--muted); }
 .sg-me .sg-dot { fill: var(--fg); }
 .sg-me-k { font-family: 'Fraunces Variable', Georgia, serif; font-size: 19px; font-weight: 450; fill: var(--bg); stroke: none !important; }
 .sg-me-k.sg-rose { fill: var(--rose); }
 .sg-theme .sg-dot { fill: var(--fg); }
-.sg-interest .sg-dot { fill: var(--rose); }
 .sg-work .sg-dot { fill: #fff; stroke: var(--fg); stroke-width: 1.5; }
 .sg-hit { fill: transparent; }
 .sg-ring { fill: none; stroke: var(--fg); stroke-width: 2; opacity: 0; }
@@ -179,7 +183,7 @@ h1.name {
 .sg-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sg-key-theme { fill: var(--fg); }
 .sg-key-work { fill: #fff; stroke: var(--fg); stroke-width: 1.5; }
-.sg-key-interest { fill: var(--rose); }
+.sg-key-across { stroke: #c3bcb0; stroke-width: 1.5; stroke-dasharray: 3 3; }
 .sg-info { grid-column: 1 / -1; min-height: 104px; border-top: 1px solid var(--line-soft); padding-top: 10px; font-size: 13px; color: var(--fg-2); }
 .sg-info p { margin: 0; }
 .sg-thread b { color: var(--fg); font-weight: 600; }

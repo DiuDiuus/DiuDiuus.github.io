@@ -1,11 +1,11 @@
 import { drag } from 'd3-drag';
 import { select } from 'd3-selection';
-import { placeLabel, SUB_GAP, type LayoutPreset, type Placed } from '../lib/graph/layout';
+import { labelModeOf, placeLabel, SUB_GAP, type LayoutPreset, type Placed } from '../lib/graph/layout';
 import { makeLiveSimulation } from '../lib/graph/live';
 
 type NodeData = {
   id: string;
-  type: 'me' | 'theme' | 'work' | 'interest';
+  type: 'me' | 'theme' | 'work';
   label: string;
   sub?: string;
   desc?: string;
@@ -182,7 +182,7 @@ function enableDrag(root: HTMLElement, data: Data) {
     els.set(g.dataset.id!, g);
     return { id: g.dataset.id!, type: types.get(g.dataset.id!) ?? 'work', x: +x, y: +y } as Placed;
   });
-  const preset = { ...data.wide, workLabels: true, labelMode: 'outer' } as LayoutPreset;
+  const preset: LayoutPreset = { ...data.wide, workLabels: true };
   const { sim, nodes } = makeLiveSimulation(placed, data.links.map((l) => ({ from: l.a, to: l.b })), preset);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const lines = [...svg.querySelectorAll<SVGLineElement>('.sg-link')];
@@ -195,7 +195,8 @@ function enableDrag(root: HTMLElement, data: Data) {
       const k = g.querySelector('.sg-k');
       const s = g.querySelector('.sg-sub');
       if (!k) continue;
-      const place = placeLabel(n.x, n.y, cx, cy, !!s, 'outer');
+      // areas keep their name centred above or below the dot; work keeps it on the far side
+      const place = placeLabel(n.x, n.y, cx, cy, !!s, labelModeOf(n.type));
       for (const [t, y] of [[k, place.ky], [s, place.ky + SUB_GAP]] as const) {
         if (!t) continue;
         t.setAttribute('text-anchor', place.anchor);

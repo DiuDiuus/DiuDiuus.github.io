@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { t } from '../i18n/ui';
 import { tabPath, type Lang } from '../i18n/utils';
-import { DOT, NARROW, SUB_GAP, WIDE, layoutGraph, type LayoutPreset, type Placed } from '../lib/graph/layout';
+import { DOT, NARROW, SUB_GAP, WIDE, areaBands, layoutGraph, linkTier, type LayoutPreset, type Placed } from '../lib/graph/layout';
 import { ME, validateGraph, type GraphData, type Loc } from '../lib/graph/validate';
 
 interface Props {
@@ -28,6 +28,7 @@ const pictures: { cls: 'wide' | 'narrow'; p: LayoutPreset; placed: Map<string, P
   { cls: 'narrow', p: NARROW, placed: new Map(layoutGraph(g, NARROW).map((n) => [n.id, n])) },
 ];
 const aria = (id: string) => (id === ME ? 'Jiwoo Kim' : `${label(id)}: ${loc(byId.get(id)!.desc)}`);
+const tierClass = { me: 'sg-to-me', area: 'sg-to-area', across: 'sg-across' } as const;
 const why = (a: string, b: string) => loc(g.links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a))!.why);
 
 const data = {
@@ -65,11 +66,18 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   {
     pictures.map(({ cls, p, placed }) => (
       <svg class={`sg-svg sg-${cls}`} viewBox={`0 0 ${p.width} ${p.height}`} role="group" aria-label={t(lang, 'graphLabel')}>
+        <g class="sg-rings" aria-hidden="true">
+          <ellipse class="sg-orbit" cx={p.width / 2} cy={p.height / 2} rx={p.rx.theme} ry={p.ry.theme} />
+          <ellipse class="sg-orbit" cx={p.width / 2} cy={p.height / 2} rx={p.rx.work} ry={p.ry.work} />
+          {areaBands(g, p).map((b) => (
+            <polyline class="sg-band" data-area={b.id} points={b.points.map((q) => q.join(',')).join(' ')} />
+          ))}
+        </g>
         <g class="sg-links">
           {g.links.map((l) => {
             const a = placed.get(l.from)!;
             const b = placed.get(l.to)!;
-            return <line class="sg-link" data-a={l.from} data-b={l.to} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+            return <line class={`sg-link ${tierClass[linkTier(l.from, l.to, g)]}`} data-a={l.from} data-b={l.to} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
           })}
         </g>
         <g class="sg-nodes">
@@ -102,9 +110,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       {g.stories.map((s, i) => <button type="button" class="sg-chip" data-story={i}>{loc(s.name)}</button>)}
     </div>
     <div class="sg-legend" aria-hidden="true">
-      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="sg-key-theme" /></svg>{t(lang, 'legendKeyword')}</span>
-      <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" class="sg-key-work" /></svg>{t(lang, 'legendWork')}</span>
-      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="sg-key-interest" /></svg>{t(lang, 'legendInterest')}</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="sg-key-theme" /></svg>{t(lang, 'legendArea')}</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="4" class="sg-key-work" /></svg>{t(lang, 'legendWork')}</span>
+      <span><svg width="20" height="12"><line x1="1" y1="6" x2="19" y2="6" class="sg-key-across" /></svg>{t(lang, 'legendAcross')}</span>
     </div>
     <div class="sg-info" aria-live="polite">
       <p class="sg-thread"><b>{t(lang, 'threadLabel')}</b> {loc(g.thread)}</p>
