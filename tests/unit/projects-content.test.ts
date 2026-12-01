@@ -23,6 +23,12 @@ describe('project cards say concretely what happened', () => {
     expect(projectFiles).toHaveLength(7);
   });
 
+  it('keeps the boiler tube client unnamed, as a power-plant operator', () => {
+    const p = project('boiler-tube-life');
+    expect(p.en.problem).toMatch(/^A power-plant operator wanted /);
+    expect(p.ko.problem).toMatch(/^한 발전사는 /);
+  });
+
   it('does not claim staff training for the Sri Lanka project, and says the similarity analysis was done', () => {
     const p = project('central-bank-communication');
     expect(allText(p)).not.toMatch(/taught|training|교육/i);
