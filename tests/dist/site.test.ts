@@ -335,8 +335,8 @@ describe('About story graph', () => {
       for (const svg of svgs(read(page))) {
         expect(count(svg, '<ellipse class="sg-orbit"'), page).toBe(2);
         expect(count(svg, '<polyline class="sg-band"'), page).toBe(5);
-        const kinds = ['sg-to-me', 'sg-to-area', 'sg-across'].map((k) => count(svg, `<line class="sg-link ${k}"`));
-        expect(kinds, page).toEqual([5, 10, 9]);
+        const kinds = ['sg-to-me', 'sg-to-area', 'sg-within', 'sg-across'].map((k) => count(svg, `<line class="sg-link ${k}"`));
+        expect(kinds, page).toEqual([5, 10, 4, 5]);
         // rings and bands sit behind the lines, and the lines behind the dots
         expect(svg.indexOf('sg-band'), page).toBeLessThan(svg.indexOf('sg-link'));
         expect(svg.lastIndexOf('sg-link'), page).toBeLessThan(svg.indexOf('sg-node'));
@@ -344,6 +344,9 @@ describe('About story graph', () => {
     }
     const css = allCss();
     expect(css).toMatch(/\.sg-across\{[^}]*stroke-dasharray/);
+    // lines between work of one area stay solid: only links across areas are dashed, as the legend says
+    expect(css).not.toMatch(/\.sg-within\{[^}]*stroke-dasharray/);
+    expect(css).toMatch(/\.sg-within\{[^}]*stroke:/);
     expect(css).toMatch(/\.sg-to-me\{[^}]*stroke-width:1\.7/);
   });
 

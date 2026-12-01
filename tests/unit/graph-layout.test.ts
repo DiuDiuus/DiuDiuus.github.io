@@ -116,12 +116,14 @@ describe('three levels: me, areas, work', () => {
     expect(gap(ang('b'), ang('c'))).toBeCloseTo(90, 0);
   });
 
-  it('sorts lines into three kinds: from me, from an area to its own work, and across areas', () => {
+  it('sorts lines by kind: from me, from an area to its own work, between work of one area, and across areas', () => {
     const g = graph();
     const kinds = g.links.map((l) => linkTier(l.from, l.to, g));
-    expect(['me', 'area', 'across'].map((k) => kinds.filter((x) => x === k).length)).toEqual([5, 10, 9]);
+    expect(['me', 'area', 'within', 'across'].map((k) => kinds.filter((x) => x === k).length)).toEqual([5, 10, 4, 5]);
     expect(linkTier('finrisk', 'trace', g)).toBe('across');
     expect(linkTier('trace', 'gad', g)).toBe('area');
+    expect(linkTier('semi', 'calib', g)).toBe('within');
+    expect(linkTier('calib', 'attrib', g)).toBe('across');
   });
 
   it.each([['wide', WIDE], ['narrow', NARROW]] as const)('%s: draws one band per area that covers exactly its own work', (_, p) => {

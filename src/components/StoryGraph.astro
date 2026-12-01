@@ -28,7 +28,7 @@ const pictures: { cls: 'wide' | 'narrow'; p: LayoutPreset; placed: Map<string, P
   { cls: 'narrow', p: NARROW, placed: new Map(layoutGraph(g, NARROW).map((n) => [n.id, n])) },
 ];
 const aria = (id: string) => (id === ME ? 'Jiwoo Kim' : `${label(id)}: ${loc(byId.get(id)!.desc)}`);
-const tierClass = { me: 'sg-to-me', area: 'sg-to-area', across: 'sg-across' } as const;
+const tierClass = { me: 'sg-to-me', area: 'sg-to-area', within: 'sg-within', across: 'sg-across' } as const;
 const why = (a: string, b: string) => loc(g.links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a))!.why);
 
 const data = {

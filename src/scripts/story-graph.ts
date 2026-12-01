@@ -1,7 +1,7 @@
 import { drag } from 'd3-drag';
 import { select } from 'd3-selection';
 import { labelModeOf, placeLabel, SUB_GAP, type LayoutPreset, type Placed } from '../lib/graph/layout';
-import { makeLiveSimulation } from '../lib/graph/live';
+import { makeLiveSimulation, releaseDrag } from '../lib/graph/live';
 
 type NodeData = {
   id: string;
@@ -238,7 +238,7 @@ function enableDrag(root: HTMLElement, data: Data) {
         })
         .on('end', () => {
           if (!awake) return;
-          sim.alphaTarget(0);
+          releaseDrag(sim);
           n.fx = null;
           n.fy = null;
         }),

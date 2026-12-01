@@ -3,6 +3,10 @@ import type { LayoutPreset, Placed } from './layout';
 
 /** How hard each dot is pulled back to where the build put it. */
 const HOME = 0.4;
+/** How hard a line pulls its other end along when one end is dragged. */
+const PULL = 0.3;
+/** The energy a letting-go gives the picture, enough to carry every dot all the way home. */
+const RELEASE = 0.3;
 
 export type LiveNode = SimulationNodeDatum & { id: string; type: Placed['type']; homeX: number; homeY: number };
 
@@ -43,11 +47,16 @@ export function makeLiveSimulation(placed: Placed[], links: { from: string; to: 
     return { source: l.from, target: l.to, length: Math.hypot(a.homeX - b.homeX, a.homeY - b.homeY) };
   });
   const sim = forceSimulation(nodes)
-    .force('link', forceLink(built).id((d) => (d as LiveNode).id).distance((l) => l.length).strength(0.03))
+    .force('link', forceLink(built).id((d) => (d as LiveNode).id).distance((l) => l.length).strength(PULL))
     .force('ring', ellipse)
     .force('homeX', forceX<LiveNode>((d) => d.homeX).strength(HOME))
     .force('homeY', forceY<LiveNode>((d) => d.homeY).strength(HOME))
     .alpha(0)
     .stop();
   return { sim, nodes };
+}
+
+/** Letting go of a dragged dot: let the picture cool, but with enough energy left to get every dot home. */
+export function releaseDrag(sim: ReturnType<typeof makeLiveSimulation>['sim']) {
+  sim.alpha(Math.max(sim.alpha(), RELEASE)).alphaTarget(0);
 }

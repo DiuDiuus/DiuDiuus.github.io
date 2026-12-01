@@ -115,11 +115,12 @@ export function layoutGraph(g: GraphData, p: LayoutPreset): Placed[] {
   ];
 }
 
-/** What kind of line this is: from me, from an area to its own work, or a link across areas. */
-export function linkTier(from: string, to: string, g: GraphData): 'me' | 'area' | 'across' {
+/** What kind of line this is: from me, from an area to its own work, between work of one area, or across areas. */
+export function linkTier(from: string, to: string, g: GraphData): 'me' | 'area' | 'within' | 'across' {
   if (from === ME || to === ME) return 'me';
   const areaOf = (id: string) => g.nodes.find((n) => n.id === id)?.area;
-  return areaOf(from) === to || areaOf(to) === from ? 'area' : 'across';
+  if (areaOf(from) === to || areaOf(to) === from) return 'area';
+  return areaOf(from) && areaOf(from) === areaOf(to) ? 'within' : 'across';
 }
 
 /** A pale band along the outer ring under each area's work, as points one degree apart. */
