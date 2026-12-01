@@ -94,11 +94,11 @@ export const graphSchema = z.object({
   nodes: z.array(
     z.object({
       id: z.string().regex(/^[a-z0-9-]+$/, 'use lowercase letters, digits and dashes'),
-      type: z.enum(['theme', 'work', 'interest']),
+      type: z.enum(['theme', 'work']),
       label: required,
       sub: graphText.optional(),
       desc: graphText,
-      seed: z.number(),
+      area: z.string().optional(),
       link: z.object({ collection: z.enum(['projects', 'research']), id: required }).optional(),
     }),
   ),

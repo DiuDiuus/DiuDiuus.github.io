@@ -1,13 +1,14 @@
 export type Loc = { en: string; ko?: string };
-export type NodeType = 'theme' | 'work' | 'interest';
+/** theme: a broad research area on the inner ring; work: a project or paper on the outer ring. */
+export type NodeType = 'theme' | 'work';
 export type GraphNode = {
   id: string;
   type: NodeType;
   label: string;
   sub?: Loc;
   desc: Loc;
-  /** Starting angle in degrees: 0 = right, clockwise. */
-  seed: number;
+  /** Work only: the id of the area (a theme) it belongs to. It is drawn just outside that area. */
+  area?: string;
   link?: { collection: 'projects' | 'research'; id: string };
 };
 export type GraphLink = { from: string; to: string; why: Loc };
@@ -35,6 +36,7 @@ export function validateGraph(g: GraphData, known: { projects: string[]; researc
     }
   }
   const exists = (id: string) => id === ME || (ids.has(id) && id !== ME);
+  const types = new Map(g.nodes.map((n) => [n.id, n.type]));
   const lines = new Set<string>();
   for (const l of g.links) {
     for (const end of [l.from, l.to]) {
@@ -43,6 +45,15 @@ export function validateGraph(g: GraphData, known: { projects: string[]; researc
     const key = pairKey(l.from, l.to);
     if (lines.has(key)) problems.push(`line ${l.from} → ${l.to} is listed twice`);
     lines.add(key);
+  }
+  for (const n of g.nodes) {
+    if (n.type !== 'work') {
+      if (n.area) problems.push(`node "${n.id}" is not work, so it cannot have an area`);
+      continue;
+    }
+    if (!n.area) problems.push(`work "${n.id}" has no area`);
+    else if (types.get(n.area) !== 'theme') problems.push(`work "${n.id}": its area "${n.area}" is not an area dot`);
+    else if (!lines.has(pairKey(n.id, n.area))) problems.push(`work "${n.id}" has no line to its area "${n.area}"`);
   }
   for (const s of g.stories) {
     for (const id of s.path) if (!exists(id)) problems.push(`story "${s.name.en}": unknown node "${id}"`);

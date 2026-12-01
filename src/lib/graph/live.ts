@@ -1,4 +1,4 @@
-import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
+import { forceLink, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
 import type { LayoutPreset, Placed } from './layout';
 
 /** How hard each dot is pulled back to where the build put it. */
@@ -9,6 +9,7 @@ export type LiveNode = SimulationNodeDatum & { id: string; type: Placed['type'];
 /**
  * The simulation behind dragging on wide screens. It starts asleep (alpha 0) on the built picture, and a
  * spring pulls every dot back to its built place, so a click or a drag never leaves the picture rearranged.
+ * Every line keeps its built length, so the built picture is already at rest: nothing moves until a dot is dragged.
  */
 export function makeLiveSimulation(placed: Placed[], links: { from: string; to: string }[], p: LayoutPreset) {
   const cx = p.width / 2;
@@ -35,11 +36,15 @@ export function makeLiveSimulation(placed: Placed[], links: { from: string; to: 
       n.vy! += dy * k * p.ry[r];
     }
   };
+  const at = new Map(nodes.map((n) => [n.id, n]));
+  const built = links.map((l) => {
+    const a = at.get(l.from)!;
+    const b = at.get(l.to)!;
+    return { source: l.from, target: l.to, length: Math.hypot(a.homeX - b.homeX, a.homeY - b.homeY) };
+  });
   const sim = forceSimulation(nodes)
-    .force('link', forceLink(links.map((l) => ({ source: l.from, target: l.to }))).id((d) => (d as LiveNode).id).distance(110).strength(0.03))
+    .force('link', forceLink(built).id((d) => (d as LiveNode).id).distance((l) => l.length).strength(0.03))
     .force('ring', ellipse)
-    .force('charge', forceManyBody().strength(-140).distanceMax(220))
-    .force('collide', forceCollide<LiveNode>((d) => (d.type === 'me' ? 60 : 40)))
     .force('homeX', forceX<LiveNode>((d) => d.homeX).strength(HOME))
     .force('homeY', forceY<LiveNode>((d) => d.homeY).strength(HOME))
     .alpha(0)

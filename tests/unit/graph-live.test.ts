@@ -35,7 +35,7 @@ describe('live drag simulation', () => {
 
   it('settles every dot back near its place after a drag', () => {
     const { sim, nodes, drift } = setup();
-    const moved = nodes.find((n) => n.id === 'sizebias')!;
+    const moved = nodes.find((n) => n.id === 'curtail')!;
     sim.alpha(0.3).alphaTarget(0.12);
     moved.fx = moved.x! + 90;
     moved.fy = moved.y! + 60;
